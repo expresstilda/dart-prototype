@@ -156,7 +156,7 @@ function page(service) {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="${service?.intro || 'DART. Ремонт квартир, строительство домов и коммерческих объектов, инженерные коммуникации на Кавказских Минеральных Водах.'}">
-<title>${title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css"><script defer src="./interactive.js"></script>
+<title>${title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=mono"><script defer src="./interactive.js"></script>
 </head><body>
 ${header(service)}
 <main id="content">${service ? servicePage(service) : homePage()}${contact(service)}</main>
