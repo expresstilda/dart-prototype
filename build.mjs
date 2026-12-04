@@ -118,9 +118,9 @@ function contact(service) {
 
 function homePage() {
   const featured = services[2];
-  return `<section class="hero home-hero"><div class="shell">
+  return `<section class="hero home-hero">
     <div class="hero-layout">
-      <div class="hero-copy"><p class="kicker">КАВКАЗСКИЕ МИНЕРАЛЬНЫЕ ВОДЫ</p><h1>Ремонт и<br> строительство<br> <em>под ключ</em></h1>
+      <div class="shell hero-copy"><p class="kicker">КАВКАЗСКИЕ МИНЕРАЛЬНЫЕ ВОДЫ</p><h1>Ремонт и<br> строительство<br> <em>под ключ</em></h1>
       <p class="hero-intro">Ремонтируем квартиры, строим частные дома и объекты для бизнеса. Прокладываем инженерные коммуникации.</p>
       <div class="actions">${button('Запросить смету', 'choose')}<a class="button button-outline" href="#services">Смотреть услуги</a></div></div>
       <figure class="hero-media">
@@ -128,8 +128,8 @@ function homePage() {
         <figcaption><a href="./${featured.slug}.html#works">Модульные дома с террасой</a></figcaption>
       </figure>
     </div>
-    <div class="trust-strip"><div><strong>Около 60 человек</strong><span>в постоянной команде</span></div><div><strong>Поэтапная оплата</strong><span>порядок согласуем заранее</span></div><div><strong>Помощь с материалами</strong><span>подбор и закупка</span></div></div>
-  </div></section>
+    <div class="shell trust-strip"><div><strong>Около 60 человек</strong><span>в постоянной команде</span></div><div><strong>Поэтапная оплата</strong><span>порядок согласуем заранее</span></div><div><strong>Помощь с материалами</strong><span>подбор и закупка</span></div></div>
+  </section>
   ${servicesSection()}
   ${works(services.slice(0, 3).map(item => ({ image: item === featured ? item.images[1] : item.images[0], category: item.nav, href: './' + item.slug + '.html#works' })))}
   <section class="section process-section"><div class="shell"><div class="section-header"><h2>От заявки до начала работ</h2></div>
@@ -160,7 +160,7 @@ function page(service) {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="${service?.intro || 'DART. Ремонт квартир, строительство домов и коммерческих объектов, инженерные коммуникации на Кавказских Минеральных Водах.'}">
-<title>${title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=design-2"><script defer src="./interactive.js"></script>
+<title>${title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=hero-3"><script defer src="./interactive.js"></script>
 </head><body>
 ${header(service)}
 <main id="content">${service ? servicePage(service) : homePage()}${contact(service)}</main>
