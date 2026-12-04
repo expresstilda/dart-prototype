@@ -78,7 +78,7 @@ function renderChooser() {
   setScreen(`<p class="kicker">ЗАЯВКА</p><h2 tabindex="-1">Что Вы планируете?</h2>
     <div class="dialog-choices"><button type="button" data-choose="repair">Ремонт квартиры</button>
     <button type="button" data-choose="house">Строительство частного дома</button>
-    <button type="button" data-choose="lead">Другой проект</button></div>`);
+    <button type="button" data-choose="project">Другой проект</button></div>`);
 }
 
 function renderQuestion() {
@@ -97,20 +97,23 @@ function renderQuestion() {
 
 function renderForm() {
   const isQuiz = Boolean(quiz[state.mode]);
+  const projectRequest = state.mode === 'project';
   const project = state.service
     ? `<p>${serviceNames[state.service]}</p>`
     : `<label>Вид работ<select name="service" required><option value="">Выберите направление</option>
         ${Object.values(serviceNames).map(name => `<option>${name}</option>`).join('')}
         <option>Другое</option></select></label>`;
-  const canAttach = state.service && !isQuiz;
+  const canAttach = !isQuiz && (projectRequest || state.service);
   setScreen(`<p class="kicker">${isQuiz ? 'ПОСЛЕДНИЙ ШАГ' : 'ЗАЯВКА'}</p>
-    <h2 tabindex="-1">${isQuiz ? 'Куда прислать расчёт?' : 'О Вашем проекте'}</h2>
+    <h2 tabindex="-1">${isQuiz ? 'Куда прислать расчёт?' : projectRequest ? 'Передать проект или ТЗ' : 'О Вашем проекте'}</h2>
     ${!isQuiz && state.service ? project : ''}
     <p class="dialog-note">Демонстрационная форма. Для проверки можно ввести тестовые данные.</p>
+    ${projectRequest ? '<p>Приложите файл или кратко опишите, какие работы нужны.</p>' : ''}
     <form id="request-form"><div class="dialog-fields">
       ${!isQuiz && !state.service ? project : ''}
-      ${isQuiz ? '' : '<label>Опишите задачу<textarea name="description" rows="3" maxlength="1600" required></textarea></label>'}
-      ${canAttach ? '<label>Проект или ТЗ, если есть<input type="file" name="attachment" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"></label>' : ''}
+      ${projectRequest ? '<label>Город или населённый пункт<input name="city" maxlength="120" required></label>' : ''}
+      ${isQuiz ? '' : `<label>Опишите задачу<textarea name="description" rows="3" maxlength="1600"${projectRequest ? '' : ' required'}></textarea></label>`}
+      ${canAttach ? '<label>Проект или ТЗ, если есть<input type="file" name="attachment" accept=".pdf,.doc,.docx,.xls,.xlsx,.dwg,.png,.jpg,.jpeg"></label>' : ''}
       <label>Как к Вам обращаться<input name="name" autocomplete="off" maxlength="100" required></label>
       <label>Телефон или электронная почта<input name="contact" autocomplete="off" maxlength="140" required></label>
     </div><div class="dialog-actions">
@@ -191,8 +194,14 @@ content.addEventListener('click', event => {
 });
 
 content.addEventListener('input', event => {
-  if (event.target.name === 'contact' || event.target.name === 'name' || event.target.name === 'description') {
+  if (['contact', 'name', 'city', 'description'].includes(event.target.name)) {
     event.target.setCustomValidity('');
+  }
+});
+
+content.addEventListener('change', event => {
+  if (state?.mode === 'project' && event.target.name === 'attachment') {
+    event.target.form.elements.description.setCustomValidity('');
   }
 });
 
@@ -213,8 +222,13 @@ content.addEventListener('submit', event => {
     return;
   }
   const form = event.target;
-  for (const field of [form.elements.name, form.elements.description].filter(Boolean)) {
+  for (const field of form.querySelectorAll('input[required]:not([name="contact"]), textarea[required]')) {
     field.setCustomValidity(field.value.trim() ? '' : 'Заполните это поле.');
+  }
+  if (state.mode === 'project') {
+    const description = form.elements.description;
+    const hasDetails = description.value.trim() || form.elements.attachment.files.length;
+    description.setCustomValidity(hasDetails ? '' : 'Приложите файл или кратко опишите задачу.');
   }
   const contactField = form.elements.contact;
   const contactValue = contactField.value.trim();
