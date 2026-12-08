@@ -1,20 +1,32 @@
 const quiz = {
   repair: {
     name: 'Ремонт квартиры',
+    entry: 'Какой ремонт планируете?',
+    scenarios: {
+      new: { label: 'Ремонт в новостройке', question: ['Какую отделку сделал застройщик?', ['Без отделки', 'Предчистовая отделка', 'Чистовая отделка', 'Пока не знаю']] },
+      secondary: { label: 'Ремонт во вторичном жилье', question: ['Какой объём работ нужен?', ['Вся квартира', 'Одна жилая комната', 'Кухня или санузел', 'Несколько помещений', 'Отдельные работы']] },
+      rental: {
+        label: 'Подготовка квартиры под сдачу',
+        question: ['Что нужно сделать перед сдачей?', ['Отделать квартиру в новостройке', 'Освежить существующую отделку', 'Сделать ремонт с демонтажом', 'Нужна помощь с оценкой']],
+        timing: ['К какому сроку квартира нужна под сдачу?', ['В течение двух месяцев', 'Через 2–4 месяца', 'Позже', 'Точной даты пока нет']]
+      }
+    },
     questions: [
-      ['Какое у Вас жильё?', ['Новостройка', 'Вторичное жильё']],
-      ['Какая площадь квартиры?', ['До 40 м²', '40–70 м²', '71–100 м²', 'Больше 100 м²', 'Уточню позже']],
-      ['Какой ремонт планируете?', ['Под ключ', 'Отдельные помещения или работы', 'Хочу обсудить варианты']],
-      ['Когда хотите начать?', ['В течение месяца', 'Через 1–3 месяца', 'Позже', 'Пока определяюсь']]
+      ['Какую площадь нужно отремонтировать?', ['До 20 м²', '21–40 м²', '41–70 м²', '71–100 м²', 'Больше 100 м²', 'Пока не знаю']],
+      ['Когда хотите начать ремонт?', ['В ближайший месяц', 'Через 1–3 месяца', 'Позже', 'Пока определяюсь']]
     ]
   },
   house: {
     name: 'Строительство дома',
+    entry: 'На каком этапе вы сейчас?',
+    scenarios: {
+      project: { label: 'Есть участок и готовый проект', question: ['До какой стадии нужно построить дом?', ['Коробка', 'Тёплый контур с окнами и дверями', 'Дом с коммуникациями и отделкой', 'Только отдельный этап', 'Хочу сравнить варианты']] },
+      plot: { label: 'Участок есть, проект ещё не готов', question: ['В чём нужна помощь на старте?', ['Обсудить планировку и площадь', 'Оценить участок, подъезд и коммуникации', 'Доработать эскиз до проекта', 'Сначала обсудить бюджет']] },
+      looking: { label: 'Ещё выбираю участок', question: ['Как продвигается поиск участка?', ['Есть участок на примете', 'Выбрал район и ищу участок', 'Хочу понять бюджет до покупки', 'Только начинаю выбирать']] }
+    },
     questions: [
-      ['У Вас уже есть участок?', ['Да', 'Выбираю участок', 'Планирую купить позже']],
-      ['Есть ли проект дома?', ['Есть готовый проект', 'Нужна разработка проекта', 'Пока выбираю']],
-      ['Какую площадь дома планируете?', ['До 100 м²', '100–150 м²', '151–250 м²', 'Больше 250 м²', 'Уточню позже']],
-      ['Когда хотите начать?', ['В течение трёх месяцев', 'Через 3–6 месяцев', 'Позже', 'Пока определяюсь']]
+      ['Какую площадь дома планируете?', ['До 100 м²', '101–150 м²', '151–250 м²', 'Больше 250 м²', 'Пока не знаю']],
+      ['Когда хотите начать строительство?', ['В ближайшие три месяца', 'Через 3–6 месяцев', 'Позже', 'Пока определяюсь']]
     ]
   }
 };
@@ -81,8 +93,16 @@ function renderChooser() {
     <button type="button" data-choose="project">Другой проект</button></div>`);
 }
 
+function questionsForQuiz() {
+  const { entry, scenarios, questions } = quiz[state.mode];
+  const [area, timing] = questions;
+  const scenario = scenarios[state.scenario];
+  return [[entry, Object.values(scenarios).map(item => item.label)], scenario?.question, area, scenario?.timing ?? timing];
+}
+
 function renderQuestion() {
-  const { questions, name } = quiz[state.mode];
+  const { name } = quiz[state.mode];
+  const questions = questionsForQuiz();
   const [question, options] = questions[state.step];
   const selected = state.answers[state.step];
   setScreen(`<p class="kicker">${name} · ${state.step + 1} из ${questions.length}</p>
@@ -92,12 +112,13 @@ function renderQuestion() {
     ${options.map((option, index) => `<button type="button" data-option="${index}" aria-pressed="${selected === option}">${option}</button>`).join('')}
     </div><p class="dialog-status" role="status"></p><div class="dialog-actions">
     ${state.step > 0 || state.fromChoice ? backButton() : ''}
-    <button class="button button-primary" type="submit">Продолжить</button></div></form>`);
+    <button class="button button-primary" type="submit">${state.step === questions.length - 1 ? 'К контактам' : 'Продолжить'}</button></div></form>`);
 }
 
 function renderForm() {
   const isQuiz = Boolean(quiz[state.mode]);
   const projectRequest = state.mode === 'project';
+  const cityOptional = state.mode === 'house' && state.scenario === 'looking';
   const project = state.service
     ? `<p>${serviceNames[state.service]}</p>`
     : `<label>Вид работ<select name="service" required><option value="">Выберите направление</option>
@@ -105,14 +126,14 @@ function renderForm() {
         <option>Другое</option></select></label>`;
   const canAttach = !isQuiz && (projectRequest || state.service);
   setScreen(`<p class="kicker">${isQuiz ? 'ПОСЛЕДНИЙ ШАГ' : 'ЗАЯВКА'}</p>
-    <h2 tabindex="-1">${isQuiz ? 'Куда прислать расчёт?' : projectRequest ? 'Передать проект или ТЗ' : 'О Вашем проекте'}</h2>
+    <h2 tabindex="-1">${isQuiz ? 'Контакты для обсуждения сметы' : projectRequest ? 'Передать проект или ТЗ' : 'О Вашем проекте'}</h2>
     ${!isQuiz && state.service ? project : ''}
     <p class="dialog-note">Демонстрационная форма. Для проверки можно ввести тестовые данные.</p>
     ${projectRequest ? '<p>Приложите файл или кратко опишите, какие работы нужны.</p>' : ''}
     <form id="request-form"><div class="dialog-fields">
       ${!isQuiz && !state.service ? project : ''}
-      ${projectRequest ? '<label>Город или населённый пункт<input name="city" maxlength="120" required></label>' : ''}
-      ${isQuiz ? '' : `<label>Опишите задачу<textarea name="description" rows="3" maxlength="1600"${projectRequest ? '' : ' required'}></textarea></label>`}
+      ${projectRequest || isQuiz ? `<label>${cityOptional ? 'Город или район поиска участка (необязательно)' : 'Город или населённый пункт'}<input name="city" maxlength="120"${cityOptional ? '' : ' required'}></label>` : ''}
+      <label>${isQuiz ? 'Что ещё учесть в смете? (необязательно)' : 'Опишите задачу'}<textarea name="description" rows="3" maxlength="1600"${isQuiz || projectRequest ? '' : ' required'}></textarea></label>
       ${canAttach ? '<label>Проект или ТЗ, если есть<input type="file" name="attachment" accept=".pdf,.doc,.docx,.xls,.xlsx,.dwg,.png,.jpg,.jpeg"></label>' : ''}
       <label>Как к Вам обращаться<input name="name" autocomplete="off" maxlength="100" required></label>
       <label>Телефон или электронная почта<input name="contact" autocomplete="off" maxlength="140" required></label>
@@ -120,17 +141,23 @@ function renderForm() {
       ${isQuiz || state.fromChoice ? backButton() : ''}
       <button class="button button-primary" type="submit">${isQuiz ? 'Запросить предварительную смету' : 'Оставить заявку'}</button>
     </div></form>`);
+  if (isQuiz) {
+    const form = content.querySelector('#request-form');
+    for (const [field, value] of Object.entries(state.fields)) form.elements[field].value = value;
+  }
 }
 
-function renderDone() {
+function renderDone(form) {
   const scenario = quiz[state.mode];
+  const city = scenario && form.elements.city.value.trim();
   setScreen(`<p class="kicker">ДЕМО ЗАЯВКИ</p><h2 tabindex="-1">Форма заполнена</h2>
     <p>Это прототип. Данные не отправлены.</p>
     ${scenario ? '<ul class="request-summary"></ul>' : ''}
     <div class="dialog-actions"><button class="button button-primary" type="button" data-done>Готово</button></div>`);
   if (scenario) {
     const summary = content.querySelector('ul');
-    for (const answer of state.answers) {
+    const answers = city ? [...state.answers, city] : state.answers;
+    for (const answer of answers) {
       const item = document.createElement('li');
       item.textContent = answer;
       summary.append(item);
@@ -138,8 +165,9 @@ function renderDone() {
   }
 }
 
-function start(mode, service = '') {
-  state = { mode, service, fromChoice: false, step: 0, answers: [] };
+function start(mode, { service = '', scenario = '', fromChoice = false } = {}) {
+  const selected = quiz[mode]?.scenarios[scenario];
+  state = { mode, service, fromChoice, scenario: selected ? scenario : '', step: selected ? 1 : 0, answers: selected ? [selected.label] : [], fields: {} };
   if (mode === 'choose') renderChooser();
   else if (quiz[mode]) renderQuestion();
   else renderForm();
@@ -149,7 +177,7 @@ document.addEventListener('click', event => {
   const target = event.target.closest('button[data-open]');
   if (!target) return;
   opener = target;
-  start(target.dataset.open, target.dataset.service);
+  start(target.dataset.open, { service: target.dataset.service, scenario: target.dataset.scenario });
   dialog.showModal();
   focusHeading();
 });
@@ -171,20 +199,29 @@ content.addEventListener('click', event => {
     dialog.close();
   } else if (target.hasAttribute('data-choose')) {
     const mode = target.dataset.choose;
-    if (state.mode !== mode) state.answers = [];
-    state.mode = mode;
-    state.fromChoice = true;
-    state.step = 0;
-    if (quiz[mode]) renderQuestion();
-    else renderForm();
+    if (state.mode !== mode) {
+      start(mode, { fromChoice: true });
+    } else {
+      state.step = 0;
+      if (quiz[mode]) renderQuestion();
+      else renderForm();
+    }
   } else if (target.hasAttribute('data-option')) {
-    state.answers[state.step] = quiz[state.mode].questions[state.step][1][Number(target.dataset.option)];
+    const optionIndex = Number(target.dataset.option);
+    if (state.step === 0) {
+      const scenario = Object.keys(quiz[state.mode].scenarios)[optionIndex];
+      if (state.scenario !== scenario) state.answers.length = 0;
+      state.scenario = scenario;
+    }
+    state.answers[state.step] = questionsForQuiz()[state.step][1][optionIndex];
     for (const button of content.querySelectorAll('[data-option]')) {
       button.setAttribute('aria-pressed', String(button === target));
     }
     content.querySelector('.dialog-status').textContent = '';
   } else if (target.hasAttribute('data-back')) {
     if (quiz[state.mode] && state.step > 0) {
+      const form = content.querySelector('#request-form');
+      if (form) state.fields = Object.fromEntries(new FormData(form));
       state.step--;
       renderQuestion();
     } else {
@@ -214,7 +251,7 @@ content.addEventListener('submit', event => {
       return;
     }
     state.step++;
-    if (state.step === quiz[state.mode].questions.length) {
+    if (state.step === questionsForQuiz().length) {
       renderForm();
     } else {
       renderQuestion();
@@ -235,5 +272,5 @@ content.addEventListener('submit', event => {
   const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactValue);
   const phone = /^[+\d\s()-]+$/.test(contactValue) && /^\d{10,15}$/.test(contactValue.replace(/\D/g, ''));
   contactField.setCustomValidity(email || phone ? '' : 'Введите телефон или электронную почту.');
-  if (form.reportValidity()) renderDone();
+  if (form.reportValidity()) renderDone(form);
 });
