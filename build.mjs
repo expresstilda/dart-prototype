@@ -403,7 +403,7 @@ function page(service, { preview = false } = {}) {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="${service?.intro || 'DART. Ремонт квартир, строительство домов и коммерческих объектов, инженерные коммуникации на Кавказских Минеральных Водах.'}">
-<title>${title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=project-briefs"><script defer src="./interactive.js?v=project-briefs"></script>
+<title>${title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=project-briefs"><script defer src="./interactive.js?v=project-briefs-2"></script>
 </head><body>
 ${header(service, preview)}
 <main id="content">${mainContent}</main>

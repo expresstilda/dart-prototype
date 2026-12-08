@@ -294,7 +294,7 @@ function renderDone(form) {
     const scenario = briefScenario(form);
     answers.push(serviceNames[state.service], scenario.label, city);
     for (const [name, label] of scenario.fields) {
-      const value = form.elements[name].value.trim();
+      const value = form.elements.namedItem(name).value.trim();
       if (value) answers.push(`${label} ${value}`);
     }
     const attachment = form.elements.attachment.files[0];
@@ -420,7 +420,7 @@ content.addEventListener('submit', event => {
   if (state.mode === 'project' || state.mode === 'brief') {
     const description = form.elements.description;
     const scenario = state.mode === 'brief' && briefScenario(form);
-    const hasScenarioDetails = scenario && scenario.fields.some(([name]) => form.elements[name].value.trim());
+    const hasScenarioDetails = scenario && scenario.fields.some(([name]) => form.elements.namedItem(name).value.trim());
     const hasDetails = description.value.trim() || form.elements.attachment.files.length || hasScenarioDetails;
     const missingDetails = scenario
       ? 'Ответьте хотя бы на один вопрос, опишите задачу или приложите файл.'
