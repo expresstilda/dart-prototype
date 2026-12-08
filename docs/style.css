@@ -48,10 +48,27 @@ h3 { font-size: clamp(1.25rem, 2vw, 1.6rem); font-weight: 680; }
 .main-nav a, .main-nav summary { text-decoration: none; }
 .main-nav a:hover, .main-nav summary:hover { color: var(--green); text-decoration: underline; text-underline-offset: .35em; }
 .main-nav [aria-current="page"], .main-nav .active { color: var(--green); text-decoration: underline; text-underline-offset: .35em; }
+.header-actions { display: flex; align-items: center; gap: 8px; }
 .header-contact, .menu-toggle { white-space: nowrap; border: 1px solid var(--line); border-radius: 999px; background: var(--mist); color: var(--green); padding: 9px 18px; font-size: .91rem; font-weight: 750; }
 .header-contact:hover, .menu-toggle:hover { border-color: var(--green); }
 .header-contact { text-decoration: none; }
 .header-call { display: none; }
+.max-link { display: grid; flex: none; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: var(--paper); }
+.max-link img { height: auto; }
+.max-link:hover { border-color: var(--green); }
+.max-link--header { width: 44px; height: 44px; }
+.max-link--header img { width: 25px; }
+.max-link--floating {
+  position: fixed;
+  right: max(clamp(12px, 2vw, 24px), env(safe-area-inset-right));
+  bottom: max(clamp(12px, 2vw, 24px), env(safe-area-inset-bottom));
+  z-index: 4;
+  width: 60px;
+  height: 60px;
+  box-shadow: 0 6px 24px #13291e36;
+}
+.max-link--floating img { width: 36px; }
+.max-link--floating + .site-footer .footer-layout { padding-inline-end: 78px; }
 .menu-toggle { display: none; }
 .services-menu { position: relative; }
 .services-menu summary, .faq-list summary { list-style: none; display: flex; align-items: center; }
@@ -293,6 +310,9 @@ dialog::backdrop { background: #13261dc7; }
   .main-nav { display: block; position: absolute; left: 0; right: 0; top: 100%; background: var(--paper); border-bottom: 1px solid var(--line); padding: 12px 18px; box-shadow: 0 12px 26px #162c1e19; }
   .main-nav:not(.is-open) { display: none; }
   .main-nav > a, .main-nav summary { display: flex; padding: 8px 0; }
+  .max-link--floating { width: 54px; height: 54px; }
+  .max-link--floating img { width: 32px; }
+  .max-link--floating + .site-footer .footer-layout { padding-inline-end: 62px; }
   .menu-panel { position: static; background: transparent; padding: 0 0 0 14px; border: 0; box-shadow: none; }
   .menu-panel a { padding: 7px 0; }
   .hero-layout { grid-template-columns: 1fr; }
