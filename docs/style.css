@@ -225,7 +225,6 @@ summary::-webkit-details-marker { display: none; }
 .team-copy p { margin-top: 12px; max-width: 39rem; color: var(--muted); }
 .team-copy .team-fact { margin-top: 15px; color: var(--green); font-size: .92rem; }
 .team-actions { display: grid; align-content: center; justify-items: start; gap: 12px; background: var(--mist); }
-.team-email { color: var(--green); text-underline-offset: .22em; }
 .team-section + .reviews-section { padding-top: clamp(30px, 4vw, 60px); }
 
 .inline-quiz-section { padding-block: clamp(28px, 4vw, 58px); scroll-margin-top: 83px; }

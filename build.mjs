@@ -442,8 +442,8 @@ function homePage() {
       <p class="team-fact">В постоянной команде DART <strong>около 60 человек</strong>.</p>
     </div>
     <div class="team-actions">
-      <a class="button button-primary" href="${contacts.max}" target="_blank" rel="noopener noreferrer">Написать Давиду в MAX</a>
-      <a class="team-email" href="mailto:${contacts.email}">Прислать фото или проект на почту</a>
+      <a class="button button-primary" href="${contacts.max}" target="_blank" rel="noopener noreferrer" aria-describedby="team-attachment-note">Написать Давиду в MAX</a>
+      <p class="action-note" id="team-attachment-note">Фото или проект можно прикрепить в чате.</p>
     </div>
   </div></section>
   ${reviews()}
