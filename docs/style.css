@@ -107,6 +107,10 @@ summary::-webkit-details-marker { display: none; }
 .service-works-link { display: inline-block; margin-top: 17px; color: var(--green); text-underline-offset: .25em; }
 .home-hero .service-works-link { color: var(--paper); }
 .hero-links { display: flex; flex-wrap: wrap; column-gap: 19px; }
+.project-email { color: var(--green); font-size: .93rem; font-weight: 740; text-underline-offset: .25em; }
+.project-email-hint { margin-top: 8px; color: var(--muted); font-size: .9rem; }
+.home-hero .project-email { color: var(--paper); }
+.home-hero .project-email-hint { color: #e0ede4; }
 .service-shortcuts, .hero-routes { display: flex; flex-wrap: wrap; gap: 8px; }
 .service-shortcuts { padding-block: 16px 3px; }
 .service-shortcuts a, .hero-routes .button { padding: 7px 12px; min-height: 36px; border: 1px solid #b1c6b8; border-radius: 999px; background: var(--paper); color: var(--green); font-size: .89rem; font-weight: 720; text-decoration: none; }
@@ -141,7 +145,7 @@ summary::-webkit-details-marker { display: none; }
 .home-works figcaption { padding: 18px 20px 21px; }
 .home-works figcaption h3 { font-size: clamp(1.13rem, 1.65vw, 1.35rem); line-height: 1.25; }
 .home-works figcaption h3 a { text-decoration-thickness: 1px; }
-.work-grid figcaption p { margin-top: 9px; color: var(--muted); font-size: .95rem; font-weight: 450; }
+.home-works .work-stage { margin-top: 8px; color: var(--green); font-size: .93rem; font-weight: 690; }
 .feature-work { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: stretch; margin-bottom: 17px; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); scroll-margin-top: 95px; }
 .feature-work .work-media { aspect-ratio: 1.75; }
 .feature-copy { align-self: center; padding: clamp(20px, 3.2vw, 46px); }

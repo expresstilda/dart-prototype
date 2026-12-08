@@ -47,7 +47,7 @@ const services = [
       contactCopy: 'Скажите, что нужно отремонтировать. Для первого разговора достаточно города, площади и состояния квартиры.'
     },
     images: [['living-room', 'Интерьер гостиной'], ['bathroom', 'Санузел с отдельно стоящей ванной'], ['tile-finish', 'Санузел с плиткой под дерево'], ['marble-finish', 'Отделка стен и пола плиткой']],
-    example: ['tile-finish', 'Отделка санузла', 'Выполнена облицовка стен и пола. Установлены раковина, унитаз и полотенцесушитель. Такой объём можно обсудить отдельно от ремонта всей квартиры.'],
+    example: ['tile-finish', 'Отделка санузла', 'Выполнена облицовка стен и пола. Установлены раковина, унитаз и полотенцесушитель. Такой объём можно обсудить отдельно от ремонта всей квартиры.', 'Облицовка выполнена, сантехника установлена'],
     faq: [
       ['Можно отремонтировать одну комнату?', 'Да. Укажите комнату или зону, её площадь и нужные работы. По адресу и объёму согласуем, как лучше начать.'],
       ['Можно жить в квартире во время ремонта?', 'Это зависит от комнат и работ. До начала обсудим, какие зоны понадобятся бригаде, что укрыть и когда могут быть отключения воды или электричества.'],
@@ -97,7 +97,7 @@ const services = [
       projectAction: 'Передать проект или ТЗ'
     },
     images: [['cottage', 'Фасад частного дома'], ['walls-roof', 'Возведение стен и кровли'], ['foundation', 'Подготовка фундамента']],
-    example: ['walls-roof', 'Частный дом на этапе коробки', 'Возведены стены с оконными проёмами и установлены стропила. На этом этапе виден объём конструкций до монтажа окон и отделки.'],
+    example: ['walls-roof', 'Частный дом на этапе коробки', 'Возведены стены с оконными проёмами и установлены стропила. На этом этапе виден объём конструкций до монтажа окон и отделки.', 'Стены и стропила до монтажа окон'],
     faq: [
       ['Можно начать без проекта?', 'Да. Начнём с участка, площади и пожеланий к планировке. На консультации обсудим, какие решения и данные нужны для проектирования.'],
       ['Можно заказать только часть строительства?', 'Да. Пришлите проект или опишите, что уже сделано и какой этап нужен. Состав работ и результат этапа укажем в смете.'],
@@ -136,7 +136,7 @@ const services = [
       contactCopy: 'Начнём с объекта, объёма первой очереди и даты, к которой нужны работы.'
     },
     images: [['modular-cabins', 'Модульные дома с террасой'], ['domes', 'Купольные сооружения'], ['event-hall', 'Зал с деревянными фермами']],
-    example: ['domes', 'Купольные павильоны для отдыха', 'На объекте показаны остеклённые купола и освещение вдоль прохода. Для расчёта похожей площадки отдельно обсудим количество павильонов, проходы и состав работ по сетям.'],
+    example: ['domes', 'Купольные павильоны для отдыха', 'На объекте показаны остеклённые купола и освещение вдоль прохода. Для расчёта похожей площадки отдельно обсудим количество павильонов, проходы и состав работ по сетям.', 'Купола остеклены, проход освещён'],
     faq: [
       ['Можно строить в несколько очередей?', 'Да. Укажите, какие корпуса или зоны должны быть готовы первыми. Разберём, какие работы по площадке и сетям нужны для первой очереди.'],
       ['Можно работать, пока гостиница или ресторан принимает гостей?', 'Обсудим это по объекту. Для оценки нужны режим работы, доступ к зоне стройки и ограничения по шуму и поставкам.'],
@@ -180,7 +180,7 @@ const services = [
       contactCopy: 'Укажите объект, нужный этап и дату выхода. Если документация уже готова, приложите её к заявке.'
     },
     images: [['large-residential', 'Многоэтажный жилой объект'], ['facade-installation', 'Фасад в процессе работ'], ['facade-glazing', 'Остекление фасада']],
-    example: ['facade-installation', 'Фасадные работы на многоэтажном объекте', 'Фасад в процессе работ. Часть проёмов остеклена, вдоль здания установлены леса. Для похожего этапа можно прислать ведомость по нужному корпусу или секции.'],
+    example: ['facade-installation', 'Фасадные работы на многоэтажном объекте', 'Фасад в процессе работ. Часть проёмов остеклена, вдоль здания установлены леса. Для похожего этапа можно прислать ведомость по нужному корпусу или секции.', 'В процессе · часть проёмов остеклена'],
     faq: [
       ['Берёте отдельный этап или часть объёма?', 'Да, можно передать документацию по нужной части. Для первого разговора достаточно указать корпус или зону, этап и желаемое окно выхода.'],
       ['Какие документы пригодятся для расчёта?', 'Пришлите ведомость объёмов, фрагмент проекта или ТЗ. Если есть особые требования к материалам, технике или сдаче, укажите их сразу.'],
@@ -224,7 +224,7 @@ const services = [
       contactCopy: 'Опишите нужную систему, участок монтажа и что уже есть на объекте.'
     },
     images: [['floor-heating', 'Укладка тёплого пола'], ['pipes-trench', 'Прокладка труб в траншее'], ['utility-line', 'Коммуникации на участке']],
-    example: ['pipes-trench', 'Трасса в открытой траншее', 'Трубы уложены в подготовленную траншею. На этом этапе можно осмотреть трассу и согласованные точки подключения до засыпки.'],
+    example: ['pipes-trench', 'Трасса в открытой траншее', 'Трубы уложены в подготовленную траншею. На этом этапе можно осмотреть трассу и согласованные точки подключения до засыпки.', 'Трубы уложены · до обратной засыпки'],
     faq: [
       ['Можно обратиться без проекта?', 'Да. Для первого обсуждения опишите систему, объект и участок работ. Фото или схема помогут уточнить, каких данных ещё не хватает.'],
       ['Можно заменить часть существующих сетей?', 'Уточним по объекту. Расскажите, что работает сейчас, что нужно поменять и есть ли доступ к точкам подключения.'],
@@ -283,9 +283,9 @@ function works(items, service) {
       <div class="feature-copy"><h3>${title}</h3><p>${detail}</p>
         ${button('Обсудить похожий объём', service.quiz || 'brief', service.slug, 'outline')}
       </div>
-    </article>` : ''}<div class="work-grid">${items.map(({ image, href, category, detail }) => `<figure>
+    </article>` : ''}<div class="work-grid">${items.map(({ image, href, category, stage }) => `<figure>
       <div class="work-media">${photo(image, { alt: href ? '' : image[1] })}</div>
-      <figcaption>${category ? `<span>${category}</span>` : ''}${href ? `<h3><a href="${href}">${image[1]}</a></h3>` : image[1]}${detail ? `<p>${detail}</p>` : ''}</figcaption>
+      <figcaption>${category ? `<span>${category}</span>` : ''}${href ? `<h3><a href="${href}">${image[1]}</a></h3>` : image[1]}${stage ? `<p class="work-stage">${stage}</p>` : ''}</figcaption>
     </figure>`).join('')}</div>
   </div></section>`;
 }
@@ -355,12 +355,15 @@ function inlineQuiz(service) {
   </section>`;
 }
 
+const projectEmailLink = `<a class="project-email" href="mailto:${contacts.email}">Прислать на почту</a>`;
+const projectEmailHint = '<p class="project-email-hint">Укажите город и какой этап нужно оценить.</p>';
+
 function homeHeroLayout(media, { heading = 'h1', worksHref = '#works', preview = false } = {}) {
   return `<div class="hero-layout">
       <div class="shell hero-copy"><p class="kicker">КАВКАЗСКИЕ МИНЕРАЛЬНЫЕ ВОДЫ</p><${heading}>Ремонт квартир<br> и строительство<br> <em>под ключ</em></${heading}>
       <p class="hero-intro">Ремонтируем квартиры к заселению и сдаче. Строим частные дома и объекты для бизнеса, берём отдельные этапы и монтаж инженерных сетей.</p>
-      <div class="actions">${button('Запросить смету', 'choose')}${preview ? `<a class="button button-outline" href="${worksHref}">Смотреть работы</a>` : button('Передать проект или ТЗ', 'project', '', 'outline')}</div>
-      ${preview ? '' : `<div class="hero-links"><a class="service-works-link" href="#quiz">Ответить на вопросы</a><a class="service-works-link" href="${worksHref}">Смотреть работы</a></div>`}</div>
+      <div class="actions">${button('Запросить смету', 'choose')}${preview ? `<a class="button button-outline" href="${worksHref}">Смотреть работы</a>` : `${button('Передать проект или ТЗ', 'project', '', 'outline')}${projectEmailLink}`}</div>
+      ${preview ? '' : `${projectEmailHint}<div class="hero-links"><a class="service-works-link" href="#quiz">Ответить на вопросы</a><a class="service-works-link" href="${worksHref}">Смотреть работы</a></div>`}</div>
       <figure class="hero-media">
         ${media}
       </figure>
@@ -410,8 +413,8 @@ function homePage() {
   ${inlineQuiz()}
   ${servicesSection()}
   ${works(services.map(item => {
-    const [file, title, detail] = item.example;
-    return { image: [file, title], category: item.nav, href: './' + item.slug + '.html#featured-work', detail };
+    const [file, title, , stage] = item.example;
+    return { image: [file, title], category: item.nav, href: './' + item.slug + '.html#featured-work', stage };
   }))}
   <section class="section process-section" id="process"><div class="shell">
     <div class="section-header"><h2>Как посчитаем стоимость и начнём работы</h2></div>
@@ -420,7 +423,8 @@ function homePage() {
       <li><h3>Скажем, что можно оценить по вводным</h3><p>Обсудим состав работ, материалы и что нужно проверить на объекте. После уточнения объёма подготовим смету и график.</p></li>
       <li><h3>Заключим договор и согласуем платежи</h3><p>Оплату делим на этапы. Порядок платежей и условия гарантии согласуем по объёму работ. Принимаем наличные и безналичную оплату.</p></li>
     </ol>
-    <div class="actions">${button('Передать проект или ТЗ', 'project')}${button('Запросить смету', 'choose', '', 'outline')}</div>
+    <div class="actions">${button('Передать проект или ТЗ', 'project')}${projectEmailLink}${button('Запросить смету', 'choose', '', 'outline')}</div>
+    ${projectEmailHint}
   </div></section>
   <section class="team-section" id="team" aria-labelledby="team-title"><div class="shell team-card">
     <div class="team-copy">
@@ -496,7 +500,7 @@ function page(service, { preview = false } = {}) {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="${service?.intro || 'DART. Ремонт квартир, строительство домов и коммерческих объектов, инженерные коммуникации на Кавказских Минеральных Водах.'}">
-<title>${title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=team-contact"><script defer src="./interactive.js?v=open-quiz-photos"></script>
+<title>${title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=home-work-stages"><script defer src="./interactive.js?v=open-quiz-photos"></script>
 </head><body>
 ${header(service, preview)}
 <main id="content">${mainContent}</main>
