@@ -42,11 +42,10 @@ const serviceNames = {
 const serviceBriefs = {
   'turizm-i-biznes': {
     heading: 'Обсудить строительство для бизнеса',
-    intro: 'Укажите, что планируете открыть или расширить. Если есть план участка или эскиз, приложите его.',
+    intro: 'Укажите объект и что должно быть готово к открытию. По этим данным уточним состав первой очереди.',
     scenarioLabel: 'Какой объект планируете?',
     description: 'Какие работы нужны к открытию?',
     attachment: 'План участка, эскиз или ТЗ (если есть)',
-    submit: 'Обсудить запуск объекта',
     scenarios: {
       resort: {
         label: 'База отдыха и гостевые дома',
@@ -76,11 +75,10 @@ const serviceBriefs = {
   },
   'krupnoe-stroitelstvo': {
     heading: 'Передать проект или ТЗ',
-    intro: 'Укажите объект и этап, на который ищете подрядчика. Можно приложить ТЗ, ведомость объёмов или нужный раздел проекта.',
+    intro: 'Пришлите ведомость или кратко опишите этап. По этим данным уточним объём и условия выхода.',
     scenarioLabel: 'Какой подряд рассматриваете?',
     description: 'Какой объём работ нужно оценить?',
     attachment: 'ТЗ, ведомость объёмов или раздел проекта (если есть)',
-    submit: 'Передать вводные для расчёта',
     scenarios: {
       housing: {
         label: 'Этап строительства ЖК или апартаментов',
@@ -110,11 +108,10 @@ const serviceBriefs = {
   },
   'inzhenernye-seti': {
     heading: 'Обсудить инженерные работы',
-    intro: 'Укажите, какую систему нужно смонтировать. Для первого разговора подойдёт схема, фото или описание.',
+    intro: 'Для первого разговора подойдут фото, схема или описание. По ним уточним границы монтажа и исходные данные для сметы.',
     scenarioLabel: 'Какие работы вам нужны?',
     description: 'Какие ещё работы или условия нужно учесть?',
     attachment: 'Схема, фото или раздел проекта (если есть)',
-    submit: 'Обсудить монтаж',
     scenarios: {
       pipes: {
         label: 'Прокладка труб на участке',
@@ -149,6 +146,12 @@ const menuToggle = document.querySelector('.menu-toggle');
 const submenu = document.querySelector('.services-menu');
 const dialog = document.getElementById('request-dialog');
 const content = document.getElementById('request-content');
+const demoNote = `<p class="dialog-note">Это демоформа. Для заявки <a href="tel:${dialog.dataset.tel}">позвоните</a> или <a href="mailto:${dialog.dataset.email}">напишите на почту</a>.</p>`;
+const attachmentTypes = {
+  photo: ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif'],
+  project: ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'dwg', 'jpg', 'jpeg', 'png', 'webp', 'heic', 'heif']
+};
+const attachmentLimitMiB = 10;
 let state;
 let opener;
 
@@ -179,11 +182,12 @@ document.addEventListener('keydown', event => {
 
 function setScreen(markup) {
   content.innerHTML = markup;
+  content.querySelector('h2').id = 'request-heading';
   if (dialog.open) focusHeading();
 }
 
 function focusHeading() {
-  content.querySelector('h2').focus();
+  content.querySelector('h2').focus({ preventScroll: true });
   dialog.scrollTop = 0;
 }
 
@@ -192,10 +196,13 @@ function backButton() {
 }
 
 function renderChooser() {
-  setScreen(`<p class="kicker">ЗАЯВКА</p><h2 tabindex="-1">Что Вы планируете?</h2>
+  setScreen(`<h2 tabindex="-1">Что вы планируете?</h2>
     <div class="dialog-choices"><button type="button" data-choose="repair">Ремонт квартиры</button>
     <button type="button" data-choose="house">Строительство частного дома</button>
-    <button type="button" data-choose="project">Другой проект</button></div>`);
+    <button type="button" data-choose="brief" data-service="turizm-i-biznes">Строительство для туризма и бизнеса</button>
+    <button type="button" data-choose="brief" data-service="krupnoe-stroitelstvo">Подряд на крупном объекте</button>
+    <button type="button" data-choose="brief" data-service="inzhenernye-seti">Инженерные сети</button>
+    <button type="button" data-choose="project">Передать проект или ТЗ</button></div>`);
 }
 
 function questionsForQuiz() {
@@ -220,35 +227,55 @@ function renderQuestion() {
     <button class="button button-primary" type="submit">${state.step === questions.length - 1 ? 'К контактам' : 'Продолжить'}</button></div></form>`);
 }
 
+function attachmentField(label, type = 'project') {
+  const extensions = attachmentTypes[type];
+  const formats = type === 'photo' ? 'JPG, PNG, WebP или HEIC' : 'PDF, Word, Excel, DWG или фото';
+  return `<label>${label}<input type="file" name="attachment" data-type="${type}" aria-describedby="attachment-hint" accept="${extensions.map(extension => '.' + extension).join(',')}">
+    <small id="attachment-hint">${formats}. Один файл до ${attachmentLimitMiB} МБ.</small></label>`;
+}
+
+function contactFields() {
+  return `<label>Телефон или электронная почта<input name="contact" maxlength="140" required></label>
+    <label>Имя (необязательно)<input name="name" autocomplete="given-name" maxlength="100"></label>`;
+}
+
 function renderForm() {
   const isQuiz = Boolean(quiz[state.mode]);
   const projectRequest = state.mode === 'project';
   const cityOptional = state.mode === 'house' && state.scenario === 'looking';
-  const project = state.service
-    ? `<p>${serviceNames[state.service]}</p>`
-    : `<label>Вид работ<select name="service" required><option value="">Выберите направление</option>
+  const project = `<label>Вид работ<select name="service" required><option value="">Выберите направление</option>
         ${Object.values(serviceNames).map(name => `<option>${name}</option>`).join('')}
         <option>Другое</option></select></label>`;
-  const canAttach = !isQuiz && (projectRequest || state.service);
-  setScreen(`<p class="kicker">${isQuiz ? 'ПОСЛЕДНИЙ ШАГ' : 'ЗАЯВКА'}</p>
-    <h2 tabindex="-1">${isQuiz ? 'Контакты для обсуждения сметы' : projectRequest ? 'Передать проект или ТЗ' : 'О Вашем проекте'}</h2>
-    ${!isQuiz && state.service ? project : ''}
-    <p class="dialog-note">Демонстрационная форма. Для проверки можно ввести тестовые данные.</p>
+  setScreen(`<h2 tabindex="-1">${isQuiz ? 'Контакты для обсуждения сметы' : 'Передать проект или ТЗ'}</h2>
+    ${projectRequest && state.service ? `<p>${serviceNames[state.service]}</p>` : ''}
+    ${demoNote}
     ${projectRequest ? '<p>Приложите файл или кратко опишите, какие работы нужны.</p>' : ''}
     <form id="request-form"><div class="dialog-fields">
       ${!isQuiz && !state.service ? project : ''}
-      ${projectRequest || isQuiz ? `<label>${cityOptional ? 'Город или район поиска участка (необязательно)' : 'Город или населённый пункт'}<input name="city" maxlength="120"${cityOptional ? '' : ' required'}></label>` : ''}
-      <label>${isQuiz ? 'Что ещё учесть в смете? (необязательно)' : 'Опишите задачу'}<textarea name="description" rows="3" maxlength="1600"${isQuiz || projectRequest ? '' : ' required'}></textarea></label>
-      ${canAttach ? '<label>Проект или ТЗ, если есть<input type="file" name="attachment" accept=".pdf,.doc,.docx,.xls,.xlsx,.dwg,.png,.jpg,.jpeg"></label>' : ''}
-      <label>Как к Вам обращаться<input name="name" autocomplete="off" maxlength="100" required></label>
-      <label>Телефон или электронная почта<input name="contact" autocomplete="off" maxlength="140" required></label>
+      <label>${cityOptional ? 'Город или район поиска участка (необязательно)' : 'Город или населённый пункт'}<input name="city" maxlength="120"${cityOptional ? '' : ' required'}></label>
+      ${projectRequest ? attachmentField('Проект, ТЗ или ведомость (если есть)') : ''}
+      <label>${isQuiz ? 'Что ещё учесть в смете? (необязательно)' : 'Какой объём работ нужно оценить?'}<textarea name="description" rows="3" maxlength="1600"></textarea></label>
+      ${state.mode === 'repair' ? attachmentField('Фото квартиры (необязательно)', 'photo') : ''}
+      ${contactFields()}
     </div><div class="dialog-actions">
       ${isQuiz || state.fromChoice ? backButton() : ''}
-      <button class="button button-primary" type="submit">${isQuiz ? 'Запросить предварительную смету' : 'Оставить заявку'}</button>
+      <button class="button button-primary" type="submit">Проверить заявку</button>
     </div></form>`);
   if (isQuiz) {
     const form = content.querySelector('#request-form');
-    for (const [field, value] of Object.entries(state.fields)) form.elements[field].value = value;
+    for (const [field, value] of Object.entries(state.fields)) {
+      const input = form.elements.namedItem(field);
+      if (value instanceof File) {
+        if (value.name) {
+          const transfer = new DataTransfer();
+          transfer.items.add(value);
+          input.files = transfer.files;
+          validateAttachment(input);
+        }
+      } else {
+        input.value = value;
+      }
+    }
   }
 }
 
@@ -258,6 +285,7 @@ function briefScenario(form) {
 
 function renderBriefFields(form) {
   const fields = briefScenario(form)?.fields || [];
+  form.querySelector('.brief-options').hidden = !fields.length;
   form.querySelector('#brief-fields').innerHTML = fields.map(([name, label, values]) => {
     const control = Array.isArray(values)
       ? `<select name="${name}"><option value="">Выберите, если известно</option>${values.map(value => `<option>${value}</option>`).join('')}</select>`
@@ -270,19 +298,19 @@ function renderBriefForm(scenario) {
   const brief = serviceBriefs[state.service];
   setScreen(`<h2 tabindex="-1">${brief.heading}</h2>
     <p>${brief.intro}</p>
-    <p class="dialog-note">Демонстрационная форма. Для проверки можно ввести тестовые данные.</p>
+    ${demoNote}
     <form id="request-form"><div class="dialog-fields">
       <label>${brief.scenarioLabel}<select name="scenario" required><option value="">Выберите вариант</option>
         ${Object.entries(brief.scenarios).map(([id, item]) => `<option value="${id}"${id === scenario ? ' selected' : ''}>${item.label}</option>`).join('')}
       </select></label>
       <label>Город или населённый пункт<input name="city" maxlength="120" required></label>
-      <div id="brief-fields" class="brief-fields"></div>
+      ${attachmentField(brief.attachment)}
       <label>${brief.description}<textarea name="description" rows="3" maxlength="1600"></textarea></label>
-      <label>${brief.attachment}<input type="file" name="attachment" accept=".pdf,.doc,.docx,.xls,.xlsx,.dwg,.png,.jpg,.jpeg"></label>
-      <label>Как к вам обращаться<input name="name" autocomplete="off" maxlength="100" required></label>
-      <label>Телефон или электронная почта<input name="contact" autocomplete="off" maxlength="140" required></label>
+      ${contactFields()}
+      <details class="brief-options"><summary>Уточнить детали объекта (необязательно)</summary><div id="brief-fields" class="brief-fields"></div></details>
     </div><div class="dialog-actions">
-      <button class="button button-primary" type="submit">${brief.submit}</button>
+      ${state.fromChoice ? backButton() : ''}
+      <button class="button button-primary" type="submit">Проверить заявку</button>
     </div></form>`);
   renderBriefFields(content.querySelector('#request-form'));
 }
@@ -297,14 +325,16 @@ function renderDone(form) {
       const value = form.elements.namedItem(name).value.trim();
       if (value) answers.push(`${label} ${value}`);
     }
-    const attachment = form.elements.attachment.files[0];
-    if (attachment) answers.push(`Файл — ${attachment.name}`);
-  } else if (quiz[state.mode] && city) {
-    answers.push(city);
+  } else {
+    if (state.mode === 'project') answers.push(serviceNames[state.service] || form.elements.service.value);
+    if (city) answers.push(city);
   }
-  setScreen(`<p class="kicker">ДЕМО ЗАЯВКИ</p><h2 tabindex="-1">Форма заполнена</h2>
-    <p>Это прототип. Данные не отправлены.</p>
+  const attachment = form.elements.attachment?.files[0];
+  if (attachment) answers.push(`Файл — ${attachment.name}`);
+  setScreen(`<h2 tabindex="-1">Форма заполнена</h2>
+    <p>Это прототип. Данные не отправлены. Для заявки свяжитесь с DART напрямую.</p>
     ${answers.length ? '<ul class="request-summary"></ul>' : ''}
+    <p class="dialog-contacts"><a href="tel:${dialog.dataset.tel}">${dialog.dataset.phone}</a><a href="mailto:${dialog.dataset.email}">${dialog.dataset.email}</a></p>
     <div class="dialog-actions"><button class="button button-primary" type="button" data-done>Готово</button></div>`);
   const summary = content.querySelector('.request-summary');
   for (const answer of answers) {
@@ -348,14 +378,7 @@ content.addEventListener('click', event => {
   if (target.hasAttribute('data-done')) {
     dialog.close();
   } else if (target.hasAttribute('data-choose')) {
-    const mode = target.dataset.choose;
-    if (state.mode !== mode) {
-      start(mode, { fromChoice: true });
-    } else {
-      state.step = 0;
-      if (quiz[mode]) renderQuestion();
-      else renderForm();
-    }
+    start(target.dataset.choose, { service: target.dataset.service, fromChoice: true });
   } else if (target.hasAttribute('data-option')) {
     const optionIndex = Number(target.dataset.option);
     if (state.step === 0) {
@@ -384,11 +407,30 @@ content.addEventListener('input', event => {
   if (['contact', 'name', 'city', 'description'].includes(event.target.name)) {
     event.target.setCustomValidity('');
   }
+  if (event.target.closest('.brief-options')) {
+    event.target.form.elements.description.setCustomValidity('');
+  }
 });
+
+function validateAttachment(input) {
+  const file = input.files[0];
+  const extension = file?.name.split('.').pop().toLowerCase();
+  let message = '';
+  if (file && !attachmentTypes[input.dataset.type].includes(extension)) {
+    message = 'Выберите файл одного из форматов, указанных под полем.';
+  } else if (file && file.size > attachmentLimitMiB * 1024 * 1024) {
+    message = `Выберите файл размером до ${attachmentLimitMiB} МБ.`;
+  } else if (file && !file.size) {
+    message = 'Файл пуст. Выберите другой файл.';
+  }
+  input.setCustomValidity(message);
+}
 
 content.addEventListener('change', event => {
   if (event.target.name === 'attachment') {
+    validateAttachment(event.target);
     event.target.form.elements.description.setCustomValidity('');
+    event.target.reportValidity();
   }
   if (state?.mode === 'brief' && event.target.name === 'scenario') {
     const form = event.target.form;
@@ -423,7 +465,7 @@ content.addEventListener('submit', event => {
     const hasScenarioDetails = scenario && scenario.fields.some(([name]) => form.elements.namedItem(name).value.trim());
     const hasDetails = description.value.trim() || form.elements.attachment.files.length || hasScenarioDetails;
     const missingDetails = scenario
-      ? 'Ответьте хотя бы на один вопрос, опишите задачу или приложите файл.'
+      ? 'Опишите задачу, приложите файл или заполните детали объекта.'
       : 'Приложите файл или кратко опишите задачу.';
     description.setCustomValidity(hasDetails ? '' : missingDetails);
   }

@@ -2,14 +2,24 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const root = new URL('./docs/', import.meta.url);
+const contacts = {
+  phone: '+7 928 308-88-55',
+  tel: '+79283088855',
+  email: 'Dave0585@mail.ru',
+  address: 'Кисловодск, ул. Чапаева, 67'
+};
+const compactPhotos = { 'modular-cabins': 1440, 'large-residential': 1440, 'floor-heating': 1440, 'living-room': 1304 };
+
 const services = [
   {
     slug: 'remont-kvartir', nav: 'Ремонт квартир', title: 'Ремонт квартир под ключ',
-    intro: 'Подготовим квартиру к заселению или сдаче. По состоянию жилья определим, какие работы нужны, что можно сохранить и сколько заложить на материалы.',
+    intro: 'Ремонтируем новостройки, вторичное жильё и отдельные комнаты на Кавминводах.',
     homeCopy: 'Ремонтируем новостройки, вторичное жильё и отдельные комнаты. В смете отдельно показываем работы и материалы, допработы согласуем заранее.',
     action: 'Запросить смету ремонта', quiz: 'repair',
     detail: {
-      offer: 'В смете разделим работы и материалы. Стоимость допработ согласуем до их начала.',
+      offer: 'Покажем, какие работы нужны до заселения, и раздельно посчитаем работы и материалы.',
+      shortScenarios: ['Новостройка', 'Вторичка', 'Под сдачу'],
+      actionNote: 'Укажите площадь и состояние квартиры. Скажем, что можно оценить по фото и где нужен осмотр.',
       scenarioTitle: 'Какой ремонт вам нужен?',
       scenarios: [
         ['new', 'Новостройка', 'Начнём с того, что уже сделал застройщик. Посчитаем, что осталось до заселения — от электрики и подготовки стен до чистовой отделки.', 'Рассчитать ремонт новостройки'],
@@ -17,11 +27,15 @@ const services = [
         ['rental', 'Квартира под сдачу', 'Согласуем объём к нужной дате и подберём материалы, которые удобно мыть и при необходимости заменить.', 'Обсудить ремонт под сдачу']
       ],
       scopeTitle: 'Из чего складывается смета',
-      scope: [
-        ['Работы по помещениям', 'Видно, что делаем в каждой комнате. Демонтаж, подготовку, инженерные работы и отделку считаем по согласованному объёму.'],
-        ['Материалы и закупка', 'Раздельно укажем работы, черновые и чистовые материалы. Заранее обсудим, что покупаете вы и что поручаете нам.'],
-        ['Расходы по объекту', 'Уточним, нужны ли доставка, подъём и вывоз мусора. Если после демонтажа обнаружатся дополнительные работы, обсудим их стоимость до выполнения.']
-      ],
+      matrix: {
+        columns: ['Раздел', 'Пример для санузла', 'Что уточним'],
+        rows: [
+          ['Работы', 'Демонтаж, подготовка стен и пола, укладка плитки, установка сантехники', 'Что сохраняем и нужно ли менять трубы'],
+          ['Материалы', 'Отдельно черновые материалы и отдельно плитка, сантехника и другие чистовые материалы', 'Что вы покупаете сами и что поручаете нам'],
+          ['Доставка и вывоз', 'Доставка, подъём материалов и вывоз мусора отдельными позициями', 'Доступ к подъезду, лифт и объём вывоза']
+        ],
+        note: 'Это пример состава сметы. Допработы, которые обнаружатся после демонтажа, посчитаем отдельно и согласуем до начала.'
+      },
       processTitle: 'От заявки до приёмки ремонта',
       process: [
         ['Уточняем задачу', 'Расскажите, где квартира, в каком она состоянии, что нужно сделать и когда планируете начать. Согласуем, нужен ли осмотр.'],
@@ -29,10 +43,11 @@ const services = [
         ['Показываем результат этапами', 'Согласуем порядок приёмки. В конце сверим выполненное со сметой и зафиксируем замечания, если они есть.']
       ],
       estimateTitle: 'Начните с площади и состояния квартиры',
-      estimateCopy: 'Укажите город и какой ремонт нужен. По ответам уточним состав работ и скажем, что потребуется для сметы.'
+      estimateCopy: 'Укажите город, площадь и тип ремонта. Можно добавить фото, чтобы показать состояние отделки.',
+      contactCopy: 'Скажите, что нужно отремонтировать. Для первого разговора достаточно города, площади и состояния квартиры.'
     },
-    images: [['bathroom', 'Санузел с отдельно стоящей ванной'], ['tile-finish', 'Санузел с плиткой под дерево'], ['marble-finish', 'Отделка стен и пола плиткой']],
-    example: ['tile-finish', 'Отделка санузла', 'Стены облицованы плиткой, на полу плитка под дерево. Установлены раковина, унитаз и полотенцесушитель.'],
+    images: [['living-room', 'Интерьер гостиной'], ['bathroom', 'Санузел с отдельно стоящей ванной'], ['tile-finish', 'Санузел с плиткой под дерево'], ['marble-finish', 'Отделка стен и пола плиткой']],
+    example: ['tile-finish', 'Отделка санузла', 'Выполнена облицовка стен и пола. Установлены раковина, унитаз и полотенцесушитель. Такой объём можно обсудить отдельно от ремонта всей квартиры.'],
     faq: [
       ['Можно отремонтировать одну комнату?', 'Да. Укажите комнату или зону, её площадь и нужные работы. По адресу и объёму согласуем, как лучше начать.'],
       ['Можно жить в квартире во время ремонта?', 'Это зависит от комнат и работ. До начала обсудим, какие зоны понадобятся бригаде, что укрыть и когда могут быть отключения воды или электричества.'],
@@ -42,11 +57,12 @@ const services = [
   },
   {
     slug: 'chastnye-doma', nav: 'Частные дома', title: 'Строительство частных домов',
-    intro: 'Строим дома, коттеджи и таунхаусы на Кавминводах. По готовому проекту посчитаем нужные этапы, а если есть только участок — начнём с планировки, коммуникаций и бюджета.',
+    intro: 'Строим дома, коттеджи и таунхаусы на Кавминводах. Можно начать с проекта или обсудить дом на вашем участке.',
     homeCopy: 'Строим дома, коттеджи и таунхаусы. Оценим готовый проект или обсудим, с чего начать на вашем участке. Состав работ и платежи согласуем по этапам.',
     action: 'Запросить расчёт дома', quiz: 'house',
     detail: {
-      offer: 'Посчитаем нужную комплектацию — коробку, тёплый контур или дом с отделкой.',
+      offer: 'Посчитаем коробку, тёплый контур или дом с отделкой. В смете покажем, на каком этапе сдаём дом и что считаем отдельно.',
+      shortScenarios: ['Проект готов', 'Участок есть', 'Ищу участок'],
       scenarioTitle: 'На каком этапе вы сейчас?',
       scenarios: [
         ['project', 'Участок и проект готовы', 'Разберём чертежи и посчитаем, какие этапы нужны, что входит в смету и что зависит от участка.', 'Рассчитать по проекту'],
@@ -54,11 +70,22 @@ const services = [
         ['looking', 'Ещё выбираете участок', 'Обсудим параметры дома и бюджет стройки. Подскажем, что уточнить про подъезд и коммуникации до выбора участка.', 'Обсудить параметры дома']
       ],
       scopeTitle: 'До какой стадии построим дом',
-      scope: [
-        ['Коробка', 'Фундамент, стены, перекрытия и кровля по проекту. Подготовку участка и возможность подъезда техники обсудим отдельно.'],
-        ['Тёплый контур', 'Позволяет закрыть дом от осадков и подготовить к внутренним работам. Согласуем окна, наружные двери и утепление по проекту.'],
-        ['Дом с отделкой', 'Согласуем внутренние сети, отопление, черновую и чистовую отделку. Отдельно укажем, какие работы по внешним коммуникациям входят в смету.']
-      ],
+      matrix: {
+        columns: ['Работы', 'Коробка', 'Тёплый контур', 'Дом с отделкой'],
+        rows: [
+          ['Фундамент, стены, перекрытия и кровля', 'По проекту', 'По проекту', 'По проекту'],
+          ['Окна, наружные двери и утепление', 'Отдельный этап', 'В составе по проекту', 'В составе по проекту'],
+          ['Внутренние сети и отопление', 'Отдельный этап', 'Отдельный этап', 'Состав и запуск согласуем'],
+          ['Черновая и чистовая отделка', 'Отдельный этап', 'Отдельный этап', 'Состав согласуем']
+        ],
+        note: 'Подготовку участка, подъезд техники и работы по внешним сетям проверяем отдельно для любого варианта.'
+      },
+      checklist: ['Что проверить на участке до расчёта', [
+        ['Подъезд', 'Сможет ли техника доехать до участка и где разгружать материалы.'],
+        ['Границы и рельеф', 'Где можно разместить дом и что известно о перепаде высот.'],
+        ['Коммуникации', 'Что подведено к участку и какие подключения ещё предстоит согласовать.'],
+        ['Исходные данные', 'Какие есть планы и сведения о грунтах и что ещё нужно уточнить до выбора проекта.']
+      ]],
       processTitle: 'Как согласуем и построим дом',
       process: [
         ['Смотрим проект и участок', 'Запрашиваем чертежи или обсуждаем параметры будущего дома. Уточняем подъезд, доступные сети и какие данные об участке ещё нужны.'],
@@ -70,7 +97,7 @@ const services = [
       projectAction: 'Передать проект или ТЗ'
     },
     images: [['cottage', 'Фасад частного дома'], ['walls-roof', 'Возведение стен и кровли'], ['foundation', 'Подготовка фундамента']],
-    example: ['walls-roof', 'Стены и стропила частного дома', 'Кадр со стройки. Возведены стены с оконными проёмами и установлены стропила под кровлю.'],
+    example: ['walls-roof', 'Частный дом на этапе коробки', 'Возведены стены с оконными проёмами и установлены стропила. На этом этапе виден объём конструкций до монтажа окон и отделки.'],
     faq: [
       ['Можно начать без проекта?', 'Да. Начнём с участка, площади и пожеланий к планировке. На консультации обсудим, какие решения и данные нужны для проектирования.'],
       ['Можно заказать только часть строительства?', 'Да. Пришлите проект или опишите, что уже сделано и какой этап нужен. Состав работ и результат этапа укажем в смете.'],
@@ -80,22 +107,23 @@ const services = [
   },
   {
     slug: 'turizm-i-biznes', nav: 'Туризм и бизнес', title: 'Строительство для туризма и бизнеса',
-    intro: 'Строим базы отдыха, A-frame-дома, гостиницы и рестораны на Кавминводах. Разберём, какие здания, зоны и работы по сетям нужны для первой очереди или расширения.',
+    intro: 'Строим базы отдыха, гостевые дома, гостиницы и рестораны на Кавминводах.',
     homeCopy: 'Строим базы отдыха, дома A-frame, гостиницы и рестораны. Для расчёта обсудим тип объекта, его размер и то, какие работы нужны на площадке.',
     action: 'Обсудить проект',
     detail: {
-      offer: 'В предложении покажем, что можем выполнить к открытию, от каких работ это зависит и что нужно согласовать до начала.',
+      offer: 'Определим, какие здания и зоны сдаём в первой очереди. Уточним, какие сети нужны к открытию и от чего зависит график.',
+      shortScenarios: ['База отдыха', 'Гостиница', 'Ресторан'],
       scenarioTitle: 'Какой объект планируете открыть или расширить?',
       scenarios: [
         ['resort', 'База отдыха и гостевые дома', 'Определим состав первой очереди — сколько домиков нужно, какие здания или зоны строим и что требуется по сетям на участке.', 'Обсудить базу отдыха'],
         ['hotel', 'Гостиница или гостиничный комплекс', 'Обсудим, какой корпус или зону нужно закончить. Если объект уже принимает гостей, уточним, где и в какое время можно работать.', 'Обсудить гостиницу'],
         ['restaurant', 'Ресторан', 'Уточним, строим ли объект с нуля или готовим существующее помещение. Сверим работы по залу, кухне и помещениям для персонала с вашим проектом.', 'Обсудить ресторан']
       ],
-      scopeTitle: 'Что должно сойтись к открытию',
+      scopeTitle: 'Что согласуем по первой очереди',
       scope: [
-        ['Состав первой очереди', 'Укажем, какие здания и помещения входят в расчёт, что сдаётся первым и какие работы можно перенести на следующую очередь.'],
-        ['Сети и поставки', 'Согласуем, какие работы по сетям берём на себя, когда нужна готовность участка и где работы зависят от оборудования или других подрядчиков.'],
-        ['График на действующем объекте', 'До старта обсудим проходы для гостей, время шумных работ и загрузку материалов. Учтём эти ограничения в очередности.']
+        ['Что строим к открытию', 'Перечислим домики, корпуса или помещения, которые входят в первую очередь. Отдельно покажем работы, которые можно перенести.'],
+        ['Что нужно для начала', 'Уточним готовность площадки, подвод сетей и поставки оборудования. Разделим работы DART, заказчика и других подрядчиков.'],
+        ['Как передаём готовые зоны', 'Согласуем результат каждого этапа. Если объект работает, заранее обсудим доступ, проходы для гостей и время шумных работ.']
       ],
       processTitle: 'Как подготовим предложение по объекту',
       process: [
@@ -108,7 +136,7 @@ const services = [
       contactCopy: 'Начнём с объекта, объёма первой очереди и даты, к которой нужны работы.'
     },
     images: [['modular-cabins', 'Модульные дома с террасой'], ['domes', 'Купольные сооружения'], ['event-hall', 'Зал с деревянными фермами']],
-    example: ['domes', 'Остеклённые купольные павильоны', 'Вечерний кадр фасадов. Видны остекление куполов и освещение вдоль прохода.'],
+    example: ['domes', 'Купольные павильоны для отдыха', 'На объекте показаны остеклённые купола и освещение вдоль прохода. Для расчёта похожей площадки отдельно обсудим количество павильонов, проходы и состав работ по сетям.'],
     faq: [
       ['Можно строить в несколько очередей?', 'Да. Укажите, какие корпуса или зоны должны быть готовы первыми. Разберём, какие работы по площадке и сетям нужны для первой очереди.'],
       ['Можно работать, пока гостиница или ресторан принимает гостей?', 'Обсудим это по объекту. Для оценки нужны режим работы, доступ к зоне стройки и ограничения по шуму и поставкам.'],
@@ -117,24 +145,30 @@ const services = [
     ]
   },
   {
-    slug: 'krupnoe-stroitelstvo', nav: 'Крупные объекты', title: 'Строительство крупных объектов',
-    intro: 'Выполняем строительные работы на многоквартирных домах, в апартаментных комплексах, гостиницах и санаториях. Можно передать проект целиком или запросить расчёт отдельного этапа.',
+    slug: 'krupnoe-stroitelstvo', nav: 'Крупные объекты', title: 'Подряд на крупных объектах',
+    intro: 'Работаем на жилых комплексах, в гостиницах и санаториях. Можно передать на оценку фасадные работы или другой отдельный этап.',
     homeCopy: 'Работаем на многоквартирных домах, в апартаментных комплексах, гостиницах и санаториях. Пришлите проект или перечень работ, чтобы обсудить нужный этап.',
     action: 'Передать проект или ТЗ',
     detail: {
-      offer: 'Разберём заданный объём, границы ответственности и дату выхода. Если есть ведомость, подготовим предложение по её позициям.',
+      offer: 'По ведомости уточним, какие позиции берём в расчёт, кто отвечает за поставки и когда возможен выход.',
+      shortScenarios: ['ЖК и апартаменты', 'Гостиница и санаторий', 'Подряд на этап'],
       scenarioTitle: 'Какой объём нужно передать подрядчику?',
       scenarios: [
         ['housing', 'Этап строительства ЖК или апартаментов', 'Укажите корпус, стадию и объём по проекту. Сверим, что нужно закончить перед началом наших работ и к какому сроку сдавать этап.', 'Передать ТЗ по жилому объекту'],
         ['institution', 'Работы в гостинице или санатории', 'Выделим корпус, этаж или зону, по которой нужен подряд. Уточним доступ, режим объекта и требования к сдаче работ.', 'Передать ТЗ по гостинице или санаторию'],
         ['contractor', 'Отдельный объём для генподрядчика', 'Рассмотрим ведомость или перечень работ. Уточним, кто предоставляет материалы и технику и какое окно выхода есть в графике.', 'Передать ведомость работ']
       ],
-      scopeTitle: 'Что проверим перед расчётом',
+      scopeTitle: 'Что будет в предложении по вашему этапу',
       scope: [
         ['Объём по проекту', 'Сверим позиции ведомости, участок работ и требования проекта. Отдельно укажем вопросы и позиции, которые пока нельзя оценить по полученным данным.'],
         ['Материалы, техника и доступ', 'Уточним, кто поставляет материалы, как организован доступ на площадку и к каким работам других подрядчиков нужно привязаться.'],
-        ['График и приёмка', 'Обсудим возможную дату выхода, контрольные точки и состав документов, который требуется передать при сдаче.']
+        ['График и приёмка', 'Обсудим возможную дату выхода, контрольные точки и состав документов по вашему этапу.']
       ],
+      checklist: ['Что приложить к запросу', [
+        ['Ведомость или раздел проекта', 'Подойдёт фрагмент, по которому нужно дать предложение.'],
+        ['Условия на площадке', 'Укажите корпус или зону, окно выхода и готовность предыдущих работ.'],
+        ['Требования к сдаче', 'Отметьте, какие нужны проверки и документы. Это поможет сопоставить предложения.']
+      ]],
       processTitle: 'От ведомости объёмов до выхода на площадку',
       process: [
         ['Получаем проект или перечень работ', 'Достаточно документов по нужному разделу, адреса площадки и планируемой даты начала.'],
@@ -146,7 +180,7 @@ const services = [
       contactCopy: 'Укажите объект, нужный этап и дату выхода. Если документация уже готова, приложите её к заявке.'
     },
     images: [['large-residential', 'Многоэтажный жилой объект'], ['facade-installation', 'Фасад в процессе работ'], ['facade-glazing', 'Остекление фасада']],
-    example: ['facade-installation', 'Фасад многоэтажного здания', 'На снимке этап фасадных работ. Вдоль здания стоят строительные леса, часть проёмов остеклена.'],
+    example: ['facade-installation', 'Фасадные работы на многоэтажном объекте', 'Фасад в процессе работ. Часть проёмов остеклена, вдоль здания установлены леса. Для похожего этапа можно прислать ведомость по нужному корпусу или секции.'],
     faq: [
       ['Берёте отдельный этап или часть объёма?', 'Да, можно передать документацию по нужной части. Для первого разговора достаточно указать корпус или зону, этап и желаемое окно выхода.'],
       ['Какие документы пригодятся для расчёта?', 'Пришлите ведомость объёмов, фрагмент проекта или ТЗ. Если есть особые требования к материалам, технике или сдаче, укажите их сразу.'],
@@ -155,24 +189,30 @@ const services = [
     ]
   },
   {
-    slug: 'inzhenernye-seti', nav: 'Инженерные сети', title: 'Устройство инженерных коммуникаций',
-    intro: 'Прокладываем трубы на участках, выполняем монтаж отопления и тёплого пола на Кавминводах. Можно начать с фотографий, схемы или готового проекта.',
+    slug: 'inzhenernye-seti', nav: 'Инженерные сети', title: 'Прокладка труб, отопление и тёплый пол',
+    intro: 'Монтируем инженерные сети на Кавминводах. Начнём с фото, схемы или нужного раздела проекта.',
     homeCopy: 'Прокладываем трубы на участках, выполняем работы по отоплению и устройству тёплого пола. Для расчёта пришлите схему или опишите участок и нужные работы.',
     action: 'Обсудить инженерные работы',
     detail: {
       offer: 'Уточним, где начинается и заканчивается наш участок работ, и согласуем проверки до засыпки или закрытия отделкой.',
+      shortScenarios: ['Трубы на участке', 'Отопление и пол', 'Монтаж по проекту'],
       scenarioTitle: 'Какие инженерные работы нужны?',
       scenarios: [
         ['pipes', 'Прокладка труб на участке', 'Обсудим назначение и маршрут труб, точки начала и конца трассы. Уточним, нужны ли работы по траншее и обратной засыпке.', 'Обсудить прокладку труб'],
         ['heating', 'Отопление или тёплый пол', 'Уточним, монтируем ли новую систему или меняем существующую. Согласуем помещения, точки подключения и необходимость запуска.', 'Обсудить отопление'],
         ['system-project', 'Монтаж по проекту', 'Пришлите схему или нужный раздел проекта. Сверим объём, работы смежников, проверки и требования к сдаче.', 'Передать схему или проект']
       ],
-      scopeTitle: 'Что будет видно в смете',
+      scopeTitle: 'Что включить в смету на монтаж',
       scope: [
         ['Границы монтажа', 'Покажем, какой участок трассы или системы считаем и что требуется на точках подключения. Работы за пределами этого объёма согласуем отдельно.'],
         ['Материалы и подготовка', 'Разделим монтаж и материалы. Отдельно обсудим демонтаж, доступ к существующим сетям и работы по траншее или полу.'],
         ['Проверка и запуск', 'Заранее укажем, что проверяем перед закрытием работ и входит ли в согласованный объём подключение, запуск или наладка.']
       ],
+      checklist: ['Какие фото и документы помогут с оценкой', [
+        ['Трубы на участке', 'Снимите обе точки трассы и её предполагаемый маршрут. Укажите примерную длину, если знаете.'],
+        ['Отопление и тёплый пол', 'Пришлите план помещений и фото места подключения к действующей системе, если она есть.'],
+        ['Монтаж по проекту', 'Приложите нужный раздел и укажите, какие работы и проверки уже сделаны.']
+      ]],
       processTitle: 'Как оценим и сдадим инженерные работы',
       process: [
         ['Изучаем задачу и исходные данные', 'Расскажите, что нужно смонтировать и что уже есть на объекте. Приложите фото, схему или материалы проекта.'],
@@ -184,7 +224,7 @@ const services = [
       contactCopy: 'Опишите нужную систему, участок монтажа и что уже есть на объекте.'
     },
     images: [['floor-heating', 'Укладка тёплого пола'], ['pipes-trench', 'Прокладка труб в траншее'], ['utility-line', 'Коммуникации на участке']],
-    example: ['pipes-trench', 'Прокладка труб на участке', 'Трубы уложены в подготовленную траншею. Снимок сделан до обратной засыпки.'],
+    example: ['pipes-trench', 'Трасса в открытой траншее', 'Трубы уложены в подготовленную траншею. На этом этапе можно осмотреть трассу и согласованные точки подключения до засыпки.'],
     faq: [
       ['Можно обратиться без проекта?', 'Да. Для первого обсуждения опишите систему, объект и участок работ. Фото или схема помогут уточнить, каких данных ещё не хватает.'],
       ['Можно заменить часть существующих сетей?', 'Уточним по объекту. Расскажите, что работает сейчас, что нужно поменять и есть ли доступ к точкам подключения.'],
@@ -200,7 +240,10 @@ const button = (label, mode, service = '', variant = 'primary', scenario = '') =
 
 function photo([file, label], { alt = label, priority = false } = {}) {
   const load = priority ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"';
-  return `<img src="./assets/projects/${file}.webp" alt="${alt}" ${load}>`;
+  const responsive = compactPhotos[file]
+    ? ` srcset="./assets/projects/${file}-768.webp 768w, ./assets/projects/${file}.webp ${compactPhotos[file]}w" sizes="${priority ? '(max-width: 820px) calc(100vw - 28px), 55vw' : '(max-width: 530px) calc(100vw - 28px), (max-width: 820px) 46vw, 35vw'}"`
+    : '';
+  return `<img src="./assets/projects/${file}.webp"${responsive} alt="${alt}" ${load}>`;
 }
 
 function header(service, preview) {
@@ -215,9 +258,7 @@ function header(service, preview) {
       </div></details>
       <a href="${home}#works">Работы</a><a href="${home}#reviews">Отзывы</a><a href="${home}#contacts">Контакты</a>
     </nav>
-    ${service && !service.quiz
-      ? `<button class="header-contact" type="button" data-open="brief" data-service="${service.slug}">Связаться</button>`
-      : '<button class="header-contact" type="button" data-open="choose">Связаться</button>'}
+    <a class="header-contact" href="tel:${contacts.tel}" aria-label="Позвонить ${contacts.phone}"><span class="header-phone">${contacts.phone}</span><span class="header-call">Позвонить</span></a>
   </div></header>`;
 }
 
@@ -233,11 +274,17 @@ function servicesSection() {
   </div></section>`;
 }
 
-function works(items, featured = false) {
-  return `<section class="section works-section${featured ? ' home-works' : ''}" id="works"><div class="shell">
-    <div class="section-header"><h2>${featured ? 'Что мы сделали на объектах' : 'Примеры работ'}</h2></div>
-    <div class="work-grid">${items.map(({ image, href, category, detail }) => `<figure>
-      <div class="work-media">${photo(image, { alt: '' })}</div>
+function works(items, service) {
+  const [file, title, detail] = service?.example || [];
+  return `<section class="section works-section${service ? '' : ' home-works'}" id="works"><div class="shell">
+    <div class="section-header"><h2>${service ? 'Примеры работ' : 'Что мы сделали на объектах'}</h2></div>
+    ${service ? `<article class="feature-work" id="featured-work">
+      <div class="work-media">${photo([file, title])}</div>
+      <div class="feature-copy"><h3>${title}</h3><p>${detail}</p>
+        ${button('Обсудить похожий объём', service.quiz || 'brief', service.slug, 'outline')}
+      </div>
+    </article>` : ''}<div class="work-grid">${items.map(({ image, href, category, detail }) => `<figure>
+      <div class="work-media">${photo(image, { alt: href ? '' : image[1] })}</div>
       <figcaption>${category ? `<span>${category}</span>` : ''}${href ? `<h3><a href="${href}">${image[1]}</a></h3>` : image[1]}${detail ? `<p>${detail}</p>` : ''}</figcaption>
     </figure>`).join('')}</div>
   </div></section>`;
@@ -282,18 +329,20 @@ function faq(items) {
 
 function contact(service) {
   return `<section class="section contact-section" id="contacts"><div class="shell contact-layout">
-    <div><p class="kicker">КОНТАКТЫ</p><h2>Расскажите о Вашем проекте</h2>
+    <div><h2>Позвоните или напишите о проекте</h2>
     <p>${service?.detail.contactCopy || (service?.quiz ? 'Ответьте на несколько вопросов, чтобы обсудить детали.' : 'Укажите тип объекта, город и какие работы нужны. Если есть проект или техническое задание, приложите файл.')}</p>
-    <div class="actions">${service ? button(service.action, service.quiz || 'brief', service.slug) : `${button('Запросить смету', 'choose')}${button('Передать проект или ТЗ', 'project', '', 'outline')}`}</div></div>
-    <address><span class="contact-phone">Телефон для связи</span><span>Электронная почта</span><span class="contact-region">Кисловодск, Кавказские Минеральные Воды</span></address>
+    <div class="actions"><a class="button button-primary" href="mailto:${contacts.email}">Написать на почту</a>
+      ${service ? button(service.action, service.quiz || 'brief', service.slug, 'outline') : button('Открыть форму заявки', 'choose', '', 'outline')}</div></div>
+    <address><a class="contact-phone" href="tel:${contacts.tel}">${contacts.phone}</a><a href="mailto:${contacts.email}">${contacts.email}</a><span class="contact-region">${contacts.address}</span></address>
   </div></section>`;
 }
 
-function homeHeroLayout(media, { heading = 'h1', worksHref = '#works' } = {}) {
+function homeHeroLayout(media, { heading = 'h1', worksHref = '#works', preview = false } = {}) {
   return `<div class="hero-layout">
       <div class="shell hero-copy"><p class="kicker">КАВКАЗСКИЕ МИНЕРАЛЬНЫЕ ВОДЫ</p><${heading}>Ремонт квартир<br> и строительство<br> <em>под ключ</em></${heading}>
-      <p class="hero-intro">Ремонтируем квартиры в новостройках и вторичном жилье. Строим частные дома, базы отдыха, гостиницы и многоквартирные объекты. Монтируем инженерные сети.</p>
-      <div class="actions">${button('Запросить смету', 'choose')}<a class="button button-outline" href="${worksHref}">Смотреть работы</a></div></div>
+      <p class="hero-intro">Ремонтируем квартиры к заселению и сдаче. Строим частные дома и объекты для бизнеса, берём отдельные этапы и монтаж инженерных сетей.</p>
+      <div class="actions">${button('Запросить смету', 'choose')}${preview ? `<a class="button button-outline" href="${worksHref}">Смотреть работы</a>` : button('Передать проект или ТЗ', 'project', '', 'outline')}</div>
+      ${preview ? '' : `<a class="service-works-link" href="${worksHref}">Смотреть работы</a>`}</div>
       <figure class="hero-media">
         ${media}
       </figure>
@@ -322,15 +371,18 @@ function heroPreview() {
     const media = `${renovationHeroPhoto(file, { priority: index === 0 })}
         <figcaption>${index + 1}. ${title}</figcaption>`;
     return `<section class="hero home-hero hero-preview-variant" id="${id}" aria-label="${index + 1}. ${title}">
-    ${homeHeroLayout(media, { heading: 'h2', worksHref: `${home}#works` })}
+    ${homeHeroLayout(media, { heading: 'h2', worksHref: `${home}#works`, preview: true })}
   </section>`;
   }).join('\n  ')}`;
 }
 
 function homePage() {
-  const media = renovationHeroPhoto(tileHero.file, { alt: 'Мастера укладывают плитку в квартире', priority: true });
+  const media = renovationHeroPhoto(tileHero.file, { alt: 'Иллюстрация укладки плитки в квартире', priority: true });
   return `<section class="hero home-hero">
     ${homeHeroLayout(media)}
+    <nav class="shell service-shortcuts" aria-label="Выбрать услугу">
+      ${services.map(service => `<a href="./${service.slug}.html">${service.nav}</a>`).join('')}
+    </nav>
     <div class="shell trust-strip">
       <div><strong>Видно, за что вы платите</strong><span>В смете отдельно показываем работы и материалы.</span></div>
       <div><strong>Допработы согласуем заранее</strong><span>Объясним причину и назовём стоимость до начала.</span></div>
@@ -340,16 +392,20 @@ function homePage() {
   ${servicesSection()}
   ${works(services.map(item => {
     const [file, title, detail] = item.example;
-    return { image: [file, title], category: item.nav, href: './' + item.slug + '.html#works', detail };
-  }), true)}
+    return { image: [file, title], category: item.nav, href: './' + item.slug + '.html#featured-work', detail };
+  }))}
   <section class="section process-section" id="process"><div class="shell">
     <div class="section-header"><h2>Как посчитаем стоимость и начнём работы</h2></div>
     <ol class="process-grid">
       <li><h3>Пришлите вводные по объекту</h3><p>Для ремонта укажите город, тип жилья и площадь. Для строительства можно прислать проект или ТЗ. Если проекта пока нет, расскажите, что планируете построить.</p></li>
-      <li><h3>Согласуем работы и стоимость</h3><p>Уточним, какие работы нужны, что учесть в расчёте и нужна ли помощь с закупкой материалов.</p></li>
+      <li><h3>Скажем, что можно оценить по вводным</h3><p>Обсудим состав работ, материалы и что нужно проверить на объекте. После уточнения объёма подготовим смету и график.</p></li>
       <li><h3>Заключим договор и согласуем платежи</h3><p>Оплату делим на этапы. Порядок платежей и условия гарантии согласуем по объёму работ. Принимаем наличные и безналичную оплату.</p></li>
     </ol>
     <div class="actions">${button('Передать проект или ТЗ', 'project')}${button('Запросить смету', 'choose', '', 'outline')}</div>
+  </div></section>
+  <section class="section team-section"><div class="shell estimate-layout">
+    <div><h2>Кто работает на вашем объекте</h2><p>В постоянной команде DART около 60 человек. По проекту можно связаться с Давидом, чтобы обсудить объём, закупку и порядок работы.</p></div>
+    <a class="button button-outline" href="tel:${contacts.tel}">Позвонить Давиду</a>
   </div></section>
   ${reviews()}
   ${faq([
@@ -360,9 +416,16 @@ function homePage() {
   ])}`;
 }
 
-function scopeSection(title, scope) {
-  return `<section class="section scope-section"><div class="shell"><div class="section-header"><h2>${title}</h2></div>
-    <div class="scope-grid">${scope.map(([heading, copy]) => `<article><h3>${heading}</h3><p>${copy}</p></article>`).join('')}</div></div></section>`;
+function scopeSection({ scopeTitle, scope, matrix, checklist }) {
+  const body = matrix
+    ? `<p class="table-hint">Прокрутите таблицу вправо, чтобы увидеть все столбцы.</p>
+      <div class="comparison-scroll" role="region" aria-label="${scopeTitle}" tabindex="0">
+        <table class="comparison"><thead><tr>${matrix.columns.map(text => `<th scope="col">${text}</th>`).join('')}</tr></thead>
+        <tbody>${matrix.rows.map(([heading, ...cells]) => `<tr><th scope="row">${heading}</th>${cells.map(text => `<td>${text}</td>`).join('')}</tr>`).join('')}</tbody></table>
+      </div><p class="scope-note">${matrix.note}</p>`
+    : `<div class="scope-grid">${scope.map(([heading, copy]) => `<article><h3>${heading}</h3><p>${copy}</p></article>`).join('')}</div>`;
+  return `<section class="section scope-section" id="scope"><div class="shell"><div class="section-header"><h2>${scopeTitle}</h2></div>
+    ${body}${checklist ? `<details class="scope-checklist"><summary>${checklist[0]}</summary><ul>${checklist[1].map(([label, copy]) => `<li><strong>${label}.</strong> ${copy}</li>`).join('')}</ul></details>` : ''}</div></section>`;
 }
 
 function detailedServiceSections(item) {
@@ -375,8 +438,8 @@ function detailedServiceSections(item) {
       ${button(action, mode, slug, 'outline', scenario)}
     </article>`).join('')}</div>
   </div></section>
-  ${scopeSection(detail.scopeTitle, detail.scope)}
-  ${works(item.images.map(image => ({ image, detail: image[0] === item.example[0] ? item.example[2] : '' })))}
+  ${scopeSection(detail)}
+  ${works(item.images.filter(([file]) => file !== item.example[0]).map(image => ({ image })), item)}
   ${reviews(slug)}<section class="section process-section" id="process"><div class="shell">
     <div class="section-header"><h2>${detail.processTitle}</h2></div>
     <ol class="process-grid">${detail.process.map(([title, copy]) => `<li><h3>${title}</h3><p>${copy}</p></li>`).join('')}</ol>
@@ -387,10 +450,15 @@ function detailedServiceSections(item) {
 }
 
 function servicePage(item) {
+  const { detail, slug, quiz } = item;
+  const mode = quiz || 'brief';
   return `<section class="hero service-hero"><div class="shell">
     <nav class="crumbs" aria-label="Хлебные крошки"><a href="${home}">Главная</a><span aria-hidden="true">/</span><a href="${home}#services">Услуги</a><span aria-hidden="true">/</span><span aria-current="page">${item.nav}</span></nav>
     <div class="hero-layout"><div class="hero-copy"><p class="kicker">КАВКАЗСКИЕ МИНЕРАЛЬНЫЕ ВОДЫ</p><h1>${item.title}</h1>
-    <p class="hero-intro">${item.intro}</p><p class="service-offer">${item.detail.offer}</p><div class="actions">${button(item.action, item.quiz || 'brief', item.slug)}${item.detail.projectAction ? button(item.detail.projectAction, 'project', item.slug, 'outline') : '<a class="button button-outline" href="#works">Смотреть работы</a>'}</div>${item.detail.projectAction ? '<a class="service-works-link" href="#works">Смотреть работы</a>' : ''}</div>
+    <p class="hero-intro">${item.intro}</p><p class="service-offer">${detail.offer}</p>
+    <div class="actions">${button(item.action, mode, slug)}${detail.projectAction ? button(detail.projectAction, 'project', slug, 'outline') : ''}</div>
+    ${detail.actionNote ? `<p class="action-note">${detail.actionNote}</p>` : ''}<div class="hero-routes" role="group" aria-label="Уточнить задачу">${detail.shortScenarios.map((text, index) => button(text, mode, slug, 'outline', detail.scenarios[index][0])).join('')}</div>
+    <a class="service-works-link" href="#works">Смотреть работы</a></div>
     <figure class="hero-media">${photo(item.images[0], { priority: true })}</figure></div></div></section>
     ${detailedServiceSections(item)}`;
 }
@@ -403,12 +471,12 @@ function page(service, { preview = false } = {}) {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="${service?.intro || 'DART. Ремонт квартир, строительство домов и коммерческих объектов, инженерные коммуникации на Кавказских Минеральных Водах.'}">
-<title>${title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=project-briefs"><script defer src="./interactive.js?v=project-briefs-2"></script>
+<title>${title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=audit-1"><script defer src="./interactive.js?v=audit-1"></script>
 </head><body>
 ${header(service, preview)}
 <main id="content">${mainContent}</main>
-<footer class="site-footer"><div class="shell footer-layout"><a class="wordmark" href="${home}" aria-label="DART — главная"><span class="brand-mark" aria-hidden="true"></span>DART</a><span>Ремонт и строительство на Кавминводах</span><a href="${home}#services">Услуги</a><a href="${home}#contacts">Контакты</a></div></footer>
-<dialog id="request-dialog" aria-label="Заявка на проект"><div class="dialog-layout"><button type="button" class="dialog-close" aria-label="Закрыть">×</button><div id="request-content"></div></div></dialog>
+<footer class="site-footer"><div class="shell footer-layout"><a class="wordmark" href="${home}" aria-label="DART — главная"><span class="brand-mark" aria-hidden="true"></span>DART</a><span>Ремонт и строительство на Кавминводах</span><a href="${home}#services">Услуги</a><a href="mailto:${contacts.email}">${contacts.email}</a></div></footer>
+<dialog id="request-dialog" aria-labelledby="request-heading" data-tel="${contacts.tel}" data-phone="${contacts.phone}" data-email="${contacts.email}"><div class="dialog-layout"><div class="dialog-toolbar"><button type="button" class="dialog-close" aria-label="Закрыть">×</button></div><div id="request-content"></div></div></dialog>
 </body></html>\n`;
 }
 
