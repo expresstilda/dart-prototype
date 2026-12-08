@@ -102,11 +102,28 @@ function works(items, featured = false) {
   </div></section>`;
 }
 
+const clientReviews = [
+  {
+    service: 'Ремонт квартиры',
+    quote: 'Заказывали ремонт в одной комнате под ключ, остались очень довольны. Чётко услышали все пожелания, подсказали, как сделать лучше. Сделали всё добросовестно, качественно и в срок. Сами закупали черновые материалы, убирали за собой. Сами выявили недостаток и предложили выход. Будем обращаться снова, всем рекомендую!'
+  },
+  {
+    service: 'Строительство дома',
+    quote: 'Выражаем огромную благодарность за наш замечательный дом! Это наш с супругом первый дом, и мы не пожалели, что выбрали эту компанию. В кратчайшие сроки — 1,5 месяца — возвели дом, что нас очень порадовало. Руководитель Давид оперативно отвечал на наши вопросы и решал все вопросы по месту. Работы по коммуникациям и запуску отопления тоже выполнены на «отлично» и в срок. Однозначно рекомендую! Слово они держать умеют, дело своё делать тоже!'
+  },
+  {
+    service: 'Дом с индивидуальной планировкой',
+    quote: 'Благодарю коллектив Dart за строительство дома 120 метров с индивидуальной планировкой. Работы выполнены на высочайшем уровне. Работа Давида так же на высочайшем уровне, как профессионально, так и по человеческому отношению к заказчику. Желаю компании дальнейшего развития и процветания!'
+  }
+];
+
 function reviews() {
-  return `<section class="section reviews-section" id="reviews"><div class="shell"><div class="section-header">
-    <h2>Отзывы</h2>
-    <p>Здесь появятся отзывы о выполненных работах.</p></div>
-    <div class="review-grid" aria-hidden="true">${Array.from({ length: 3 }, () => `<div class="review-placeholder"><span>«</span><i></i><i></i><i></i></div>`).join('')}</div>
+  return `<section class="section reviews-section" id="reviews"><div class="shell">
+    <div class="section-header"><h2>Отзывы</h2></div>
+    <div class="review-grid">${clientReviews.map(({ service, quote }) => `<figure class="review-card">
+      <figcaption><h3>${service}</h3></figcaption>
+      <blockquote><p>${quote}</p></blockquote>
+    </figure>`).join('')}</div>
   </div></section>`;
 }
 
@@ -212,7 +229,7 @@ function page(service, { preview = false } = {}) {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="${service?.intro || 'DART. Ремонт квартир, строительство домов и коммерческих объектов, инженерные коммуникации на Кавказских Минеральных Водах.'}">
-<title>${title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=${preview ? 'hero-preview' : 'home-detail'}"><script defer src="./interactive.js?v=project"></script>
+<title>${title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=${preview ? 'hero-preview' : service ? 'home-detail' : 'reviews'}"><script defer src="./interactive.js?v=project"></script>
 </head><body>
 ${header(service, preview)}
 <main id="content">${mainContent}</main>
