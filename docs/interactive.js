@@ -145,15 +145,19 @@ const nav = document.getElementById('site-nav');
 const menuToggle = document.querySelector('.menu-toggle');
 const submenu = document.querySelector('.services-menu');
 const dialog = document.getElementById('request-dialog');
-const content = document.getElementById('request-content');
 const demoNote = `<p class="dialog-note">Это демоформа. Для заявки <a href="tel:${dialog.dataset.tel}">позвоните</a> или <a href="mailto:${dialog.dataset.email}">напишите на почту</a>.</p>`;
+const serviceChoices = [
+  ['repair', 'remont-kvartir', 'Ремонт квартиры', 'living-room-768'],
+  ['house', 'chastnye-doma', 'Строительство дома', 'cottage'],
+  ['brief', 'turizm-i-biznes', 'Туризм и бизнес', 'modular-cabins-768'],
+  ['brief', 'krupnoe-stroitelstvo', 'Крупный объект', 'large-residential-768'],
+  ['brief', 'inzhenernye-seti', 'Инженерные сети', 'floor-heating-768']
+];
 const attachmentTypes = {
   photo: ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif'],
   project: ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'dwg', 'jpg', 'jpeg', 'png', 'webp', 'heic', 'heif']
 };
 const attachmentLimitMiB = 10;
-let state;
-let opener;
 
 function setMenu(open) {
   nav.classList.toggle('is-open', open);
@@ -180,186 +184,367 @@ document.addEventListener('keydown', event => {
   }
 });
 
-function setScreen(markup) {
-  content.innerHTML = markup;
-  content.querySelector('h2').id = 'request-heading';
-  if (dialog.open) focusHeading();
-}
+function createRequestFlow(content, inlineRoute = null) {
+  let state;
+  let rendered = false;
+  const prefix = inlineRoute ? 'inline' : 'request';
+  const headingTag = inlineRoute ? 'h3' : 'h2';
 
-function focusHeading() {
-  content.querySelector('h2').focus({ preventScroll: true });
-  dialog.scrollTop = 0;
-}
+  function heading(text) {
+    return `<${headingTag} id="${prefix}-heading" tabindex="-1">${text}</${headingTag}>`;
+  }
 
-function backButton() {
-  return '<button class="button button-back" type="button" data-back>Назад</button>';
-}
+  function setScreen(markup) {
+    content.innerHTML = markup;
+    if (inlineRoute ? rendered : dialog.open) focusHeading();
+    rendered = true;
+  }
 
-function renderChooser() {
-  setScreen(`<h2 tabindex="-1">Что вы планируете?</h2>
-    <div class="dialog-choices"><button type="button" data-choose="repair">Ремонт квартиры</button>
-    <button type="button" data-choose="house">Строительство частного дома</button>
-    <button type="button" data-choose="brief" data-service="turizm-i-biznes">Строительство для туризма и бизнеса</button>
-    <button type="button" data-choose="brief" data-service="krupnoe-stroitelstvo">Подряд на крупном объекте</button>
-    <button type="button" data-choose="brief" data-service="inzhenernye-seti">Инженерные сети</button>
-    <button type="button" data-choose="project">Передать проект или ТЗ</button></div>`);
-}
+  function focusHeading() {
+    const title = content.querySelector('#' + prefix + '-heading');
+    title.focus({ preventScroll: true });
+    if (inlineRoute) {
+      const rect = title.getBoundingClientRect();
+      const headerHeight = document.querySelector('.site-header').offsetHeight;
+      if (rect.top < headerHeight + 12 || rect.bottom > window.innerHeight - 80) {
+        content.scrollIntoView({ block: 'start' });
+      }
+    } else {
+      dialog.scrollTop = 0;
+    }
+  }
 
-function questionsForQuiz() {
-  const { entry, scenarios, questions } = quiz[state.mode];
-  const [area, timing] = questions;
-  const scenario = scenarios[state.scenario];
-  return [[entry, Object.values(scenarios).map(item => item.label)], scenario?.question, area, scenario?.timing ?? timing];
-}
+  function backButton() {
+    return '<button class="button button-back" type="button" data-back>Назад</button>';
+  }
 
-function renderQuestion() {
-  const { name } = quiz[state.mode];
-  const questions = questionsForQuiz();
-  const [question, options] = questions[state.step];
-  const selected = state.answers[state.step];
-  setScreen(`<p class="kicker">${name} · ${state.step + 1} из ${questions.length}</p>
-    <div class="progress-track" aria-hidden="true"><span style="width:${(state.step + 1) / questions.length * 100}%"></span></div>
-    <form id="quiz-step"><h2 tabindex="-1">${question}</h2>
-    <div class="dialog-choices" role="group" aria-label="Варианты ответа">
-    ${options.map((option, index) => `<button type="button" data-option="${index}" aria-pressed="${selected === option}">${option}</button>`).join('')}
-    </div><p class="dialog-status" role="status"></p><div class="dialog-actions">
-    ${state.step > 0 || state.fromChoice ? backButton() : ''}
-    <button class="button button-primary" type="submit">${state.step === questions.length - 1 ? 'К контактам' : 'Продолжить'}</button></div></form>`);
-}
+  function renderChooser() {
+    setScreen(`${heading('Что вы планируете?')}
+      <div class="dialog-choices${inlineRoute ? ' quiz-service-choices' : ''}">${serviceChoices.map(([mode, slug, label, file]) => `<button type="button" data-choose="${mode}" data-service="${slug}">
+        ${inlineRoute ? `<img src="./assets/projects/${file}.webp" alt="" width="256" height="144" loading="lazy" decoding="async">` : ''}<span>${label}</span></button>`).join('')}
+      <button type="button" data-choose="project">Передать проект или ТЗ</button></div>`);
+  }
 
-function attachmentField(label, type = 'project') {
-  const extensions = attachmentTypes[type];
-  const formats = type === 'photo' ? 'JPG, PNG, WebP или HEIC' : 'PDF, Word, Excel, DWG или фото';
-  return `<label>${label}<input type="file" name="attachment" data-type="${type}" aria-describedby="attachment-hint" accept="${extensions.map(extension => '.' + extension).join(',')}">
-    <small id="attachment-hint">${formats}. Один файл до ${attachmentLimitMiB} МБ.</small></label>`;
-}
+  function progress(label, step, total) {
+    return `<p class="kicker">${label} · ${step} из ${total}</p>
+      <div class="progress-track" aria-hidden="true"><span style="width:${step / total * 100}%"></span></div>`;
+  }
 
-function contactFields() {
-  return `<label>Телефон или электронная почта<input name="contact" maxlength="140" required></label>
-    <label>Имя (необязательно)<input name="name" autocomplete="given-name" maxlength="100"></label>`;
-}
+  function questionsForQuiz() {
+    const { entry, scenarios, questions } = quiz[state.mode];
+    const [area, timing] = questions;
+    const scenario = scenarios[state.scenario];
+    return [[entry, Object.values(scenarios).map(item => item.label)], scenario?.question, area, scenario?.timing ?? timing];
+  }
 
-function renderForm() {
-  const isQuiz = Boolean(quiz[state.mode]);
-  const projectRequest = state.mode === 'project';
-  const cityOptional = state.mode === 'house' && state.scenario === 'looking';
-  const project = `<label>Вид работ<select name="service" required><option value="">Выберите направление</option>
-        ${Object.values(serviceNames).map(name => `<option>${name}</option>`).join('')}
-        <option>Другое</option></select></label>`;
-  setScreen(`<h2 tabindex="-1">${isQuiz ? 'Контакты для обсуждения сметы' : 'Передать проект или ТЗ'}</h2>
-    ${projectRequest && state.service ? `<p>${serviceNames[state.service]}</p>` : ''}
-    ${demoNote}
-    ${projectRequest ? '<p>Приложите файл или кратко опишите, какие работы нужны.</p>' : ''}
-    <form id="request-form"><div class="dialog-fields">
-      ${!isQuiz && !state.service ? project : ''}
-      <label>${cityOptional ? 'Город или район поиска участка (необязательно)' : 'Город или населённый пункт'}<input name="city" maxlength="120"${cityOptional ? '' : ' required'}></label>
-      ${projectRequest ? attachmentField('Проект, ТЗ или ведомость (если есть)') : ''}
-      <label>${isQuiz ? 'Что ещё учесть в смете? (необязательно)' : 'Какой объём работ нужно оценить?'}<textarea name="description" rows="3" maxlength="1600"></textarea></label>
-      ${state.mode === 'repair' ? attachmentField('Фото квартиры (необязательно)', 'photo') : ''}
-      ${contactFields()}
-    </div><div class="dialog-actions">
-      ${isQuiz || state.fromChoice ? backButton() : ''}
-      <button class="button button-primary" type="submit">Проверить заявку</button>
-    </div></form>`);
-  if (isQuiz) {
-    const form = content.querySelector('#request-form');
+  function renderQuestion() {
+    const { name } = quiz[state.mode];
+    const questions = questionsForQuiz();
+    const [question, options] = questions[state.step];
+    const selected = state.answers[state.step];
+    setScreen(`${progress(name, state.step + 1, questions.length + Number(Boolean(inlineRoute)))}
+      <form data-flow-form="quiz">${heading(question)}
+      <div class="dialog-choices" role="group" aria-label="Варианты ответа">
+      ${options.map((option, index) => `<button type="button" data-option="${index}" aria-pressed="${selected === option}">${option}</button>`).join('')}
+      </div><p class="dialog-status" role="status"></p><div class="dialog-actions">
+      ${state.step > 0 || state.fromChoice ? backButton() : ''}
+      <button class="button button-primary" type="submit">${state.step === questions.length - 1 ? 'К контактам' : 'Продолжить'}</button></div></form>`);
+  }
+
+  function attachmentField(label, type = 'project') {
+    const extensions = attachmentTypes[type];
+    const formats = type === 'photo' ? 'JPG, PNG, WebP или HEIC' : 'PDF, Word, Excel, DWG или фото';
+    return `<label>${label}<input type="file" name="attachment" data-type="${type}" aria-describedby="${prefix}-attachment-hint" accept="${extensions.map(extension => '.' + extension).join(',')}">
+      <small id="${prefix}-attachment-hint">${formats}. Один файл до ${attachmentLimitMiB} МБ.</small></label>`;
+  }
+
+  function contactFields() {
+    return `<label>Телефон или электронная почта<input name="contact" maxlength="140" required></label>
+      <label>Имя (необязательно)<input name="name" autocomplete="given-name" maxlength="100"></label>`;
+  }
+
+  function renderForm() {
+    const isQuiz = Boolean(quiz[state.mode]);
+    const projectRequest = state.mode === 'project';
+    const cityOptional = state.mode === 'house' && state.scenario === 'looking';
+    const project = `<label>Вид работ<select name="service" required><option value="">Выберите направление</option>
+          ${Object.values(serviceNames).map(name => `<option>${name}</option>`).join('')}
+          <option>Другое</option></select></label>`;
+    const quizProgress = inlineRoute && isQuiz ? progress(quiz[state.mode].name, state.step + 1, state.step + 1) : '';
+    setScreen(`${quizProgress}${heading(isQuiz ? 'Контакты для обсуждения сметы' : 'Передать проект или ТЗ')}
+      ${projectRequest && state.service ? `<p>${serviceNames[state.service]}</p>` : ''}
+      ${demoNote}
+      ${projectRequest ? '<p>Приложите файл или кратко опишите, какие работы нужны.</p>' : ''}
+      <form data-flow-form="request"><div class="dialog-fields">
+        ${!isQuiz && !state.service ? project : ''}
+        <label>${cityOptional ? 'Город или район поиска участка (необязательно)' : 'Город или населённый пункт'}<input name="city" maxlength="120"${cityOptional ? '' : ' required'}></label>
+        ${projectRequest ? attachmentField('Проект, ТЗ или ведомость (если есть)') : ''}
+        <label>${isQuiz ? 'Что ещё учесть в смете? (необязательно)' : 'Какой объём работ нужно оценить?'}<textarea name="description" rows="3" maxlength="1600"></textarea></label>
+        ${state.mode === 'repair' ? attachmentField('Фото квартиры (необязательно)', 'photo') : ''}
+        ${contactFields()}
+      </div><div class="dialog-actions">
+        ${isQuiz || state.fromChoice ? backButton() : ''}
+        <button class="button button-primary" type="submit">Проверить заявку</button>
+      </div></form>`);
+    restoreFields(content.querySelector('[data-flow-form=request]'));
+  }
+
+  function restoreFields(form) {
     for (const [field, value] of Object.entries(state.fields)) {
       const input = form.elements.namedItem(field);
+      if (!input || input.type === 'hidden') continue;
       if (value instanceof File) {
-        if (value.name) {
-          const transfer = new DataTransfer();
-          transfer.items.add(value);
-          input.files = transfer.files;
-          validateAttachment(input);
-        }
+        if (!value.name) continue;
+        const transfer = new DataTransfer();
+        transfer.items.add(value);
+        input.files = transfer.files;
+        validateAttachment(input);
       } else {
         input.value = value;
       }
     }
   }
-}
 
-function briefScenario(form) {
-  return serviceBriefs[state.service].scenarios[form.elements.scenario.value];
-}
+  function briefScenario(form) {
+    return serviceBriefs[state.service].scenarios[form.elements.scenario.value];
+  }
 
-function renderBriefFields(form) {
-  const fields = briefScenario(form)?.fields || [];
-  form.querySelector('.brief-options').hidden = !fields.length;
-  form.querySelector('#brief-fields').innerHTML = fields.map(([name, label, values]) => {
-    const control = Array.isArray(values)
-      ? `<select name="${name}"><option value="">Выберите, если известно</option>${values.map(value => `<option>${value}</option>`).join('')}</select>`
-      : `<input name="${name}" placeholder="${values}" maxlength="180">`;
-    return `<label>${label}${control}</label>`;
-  }).join('');
-}
+  function renderBriefFields(form) {
+    const fields = briefScenario(form)?.fields || [];
+    form.querySelector('.brief-options').hidden = !fields.length;
+    form.querySelector('.brief-fields').innerHTML = fields.map(([name, label, values]) => {
+      const control = Array.isArray(values)
+        ? `<select name="${name}"><option value="">Выберите, если известно</option>${values.map(value => `<option>${value}</option>`).join('')}</select>`
+        : `<input name="${name}" placeholder="${values}" maxlength="180">`;
+      return `<label>${label}${control}</label>`;
+    }).join('');
+  }
 
-function renderBriefForm(scenario) {
-  const brief = serviceBriefs[state.service];
-  setScreen(`<h2 tabindex="-1">${brief.heading}</h2>
-    <p>${brief.intro}</p>
-    ${demoNote}
-    <form id="request-form"><div class="dialog-fields">
-      <label>${brief.scenarioLabel}<select name="scenario" required><option value="">Выберите вариант</option>
-        ${Object.entries(brief.scenarios).map(([id, item]) => `<option value="${id}"${id === scenario ? ' selected' : ''}>${item.label}</option>`).join('')}
-      </select></label>
-      <label>Город или населённый пункт<input name="city" maxlength="120" required></label>
-      ${attachmentField(brief.attachment)}
-      <label>${brief.description}<textarea name="description" rows="3" maxlength="1600"></textarea></label>
-      ${contactFields()}
-      <details class="brief-options"><summary>Уточнить детали объекта (необязательно)</summary><div id="brief-fields" class="brief-fields"></div></details>
-    </div><div class="dialog-actions">
-      ${state.fromChoice ? backButton() : ''}
-      <button class="button button-primary" type="submit">Проверить заявку</button>
-    </div></form>`);
-  renderBriefFields(content.querySelector('#request-form'));
-}
+  function renderBriefQuestion() {
+    const brief = serviceBriefs[state.service];
+    setScreen(`${progress(serviceNames[state.service], 1, 2)}
+      <form data-flow-form="brief-choice">${heading(brief.scenarioLabel)}
+        <div class="dialog-choices" role="group" aria-label="Варианты ответа">
+          ${Object.entries(brief.scenarios).map(([id, item]) => `<button type="button" data-brief-option="${id}" aria-pressed="${id === state.scenario}">${item.label}</button>`).join('')}
+        </div>
+        <p class="dialog-status" role="status"></p><div class="dialog-actions">
+          ${state.fromChoice ? backButton() : ''}<button class="button button-primary" type="submit">Продолжить</button>
+        </div>
+      </form>`);
+  }
 
-function renderDone(form) {
-  const answers = [...state.answers];
-  const city = form.elements.city?.value.trim();
-  if (state.mode === 'brief') {
-    const scenario = briefScenario(form);
-    answers.push(serviceNames[state.service], scenario.label, city);
-    for (const [name, label] of scenario.fields) {
-      const value = form.elements.namedItem(name).value.trim();
-      if (value) answers.push(`${label} ${value}`);
+  function renderBriefForm(scenario) {
+    const brief = serviceBriefs[state.service];
+    const scenarioField = inlineRoute
+      ? `<input type="hidden" name="scenario" value="${scenario}">`
+      : `<label>${brief.scenarioLabel}<select name="scenario" required><option value="">Выберите вариант</option>
+          ${Object.entries(brief.scenarios).map(([id, item]) => `<option value="${id}"${id === scenario ? ' selected' : ''}>${item.label}</option>`).join('')}
+        </select></label>`;
+    setScreen(`${inlineRoute ? progress(serviceNames[state.service], 2, 2) : ''}${heading(brief.heading)}
+      ${inlineRoute ? `<p class="quiz-selected">${brief.scenarios[scenario].label}</p>` : ''}
+      <p>${brief.intro}</p>
+      ${demoNote}
+      <form data-flow-form="request"><div class="dialog-fields">
+        ${scenarioField}
+        <label>Город или населённый пункт<input name="city" maxlength="120" required></label>
+        ${attachmentField(brief.attachment)}
+        <label>${brief.description}<textarea name="description" rows="3" maxlength="1600"></textarea></label>
+        ${contactFields()}
+        <details class="brief-options"><summary>Уточнить детали объекта (необязательно)</summary><div class="brief-fields"></div></details>
+      </div><div class="dialog-actions">
+        ${state.fromChoice || inlineRoute ? backButton() : ''}
+        <button class="button button-primary" type="submit">Проверить заявку</button>
+      </div></form>`);
+    const form = content.querySelector('[data-flow-form=request]');
+    renderBriefFields(form);
+    restoreFields(form);
+  }
+
+  function renderDone(form) {
+    const answers = [...state.answers];
+    const city = form.elements.city?.value.trim();
+    if (state.mode === 'brief') {
+      const scenario = briefScenario(form);
+      answers.push(serviceNames[state.service], scenario.label, city);
+      for (const [name, label] of scenario.fields) {
+        const value = form.elements.namedItem(name).value.trim();
+        if (value) answers.push(`${label} ${value}`);
+      }
+    } else {
+      if (state.mode === 'project') answers.push(serviceNames[state.service] || form.elements.service.value);
+      if (city) answers.push(city);
     }
-  } else {
-    if (state.mode === 'project') answers.push(serviceNames[state.service] || form.elements.service.value);
-    if (city) answers.push(city);
+    const attachment = form.elements.attachment?.files[0];
+    if (attachment) answers.push(`Файл — ${attachment.name}`);
+    setScreen(`${heading('Форма заполнена')}
+      <p>Это прототип. Данные не отправлены. Для заявки свяжитесь с DART напрямую.</p>
+      ${answers.length ? '<ul class="request-summary"></ul>' : ''}
+      <p class="dialog-contacts"><a href="tel:${dialog.dataset.tel}">${dialog.dataset.phone}</a><a href="mailto:${dialog.dataset.email}">${dialog.dataset.email}</a></p>
+      <div class="dialog-actions"><button class="button button-primary" type="button" data-done>${inlineRoute ? 'Начать заново' : 'Готово'}</button></div>`);
+    const summary = content.querySelector('.request-summary');
+    for (const answer of answers) {
+      const item = document.createElement('li');
+      item.textContent = answer;
+      summary.append(item);
+    }
   }
-  const attachment = form.elements.attachment?.files[0];
-  if (attachment) answers.push(`Файл — ${attachment.name}`);
-  setScreen(`<h2 tabindex="-1">Форма заполнена</h2>
-    <p>Это прототип. Данные не отправлены. Для заявки свяжитесь с DART напрямую.</p>
-    ${answers.length ? '<ul class="request-summary"></ul>' : ''}
-    <p class="dialog-contacts"><a href="tel:${dialog.dataset.tel}">${dialog.dataset.phone}</a><a href="mailto:${dialog.dataset.email}">${dialog.dataset.email}</a></p>
-    <div class="dialog-actions"><button class="button button-primary" type="button" data-done>Готово</button></div>`);
-  const summary = content.querySelector('.request-summary');
-  for (const answer of answers) {
-    const item = document.createElement('li');
-    item.textContent = answer;
-    summary.append(item);
+
+  function start(mode, { service = '', scenario = '', fromChoice = false } = {}) {
+    const selected = quiz[mode]?.scenarios[scenario];
+    state = { mode, service, fromChoice, scenario: selected ? scenario : '', step: selected ? 1 : 0, answers: selected ? [selected.label] : [], fields: {} };
+    if (mode === 'choose') renderChooser();
+    else if (quiz[mode]) renderQuestion();
+    else if (mode === 'brief' && inlineRoute) renderBriefQuestion();
+    else if (mode === 'brief') renderBriefForm(scenario);
+    else renderForm();
   }
+
+  content.addEventListener('click', event => {
+    const target = event.target.closest('button');
+    if (!target) return;
+    if (target.hasAttribute('data-done')) {
+      if (inlineRoute) start(inlineRoute.mode, inlineRoute);
+      else dialog.close();
+    } else if (target.hasAttribute('data-choose')) {
+      start(target.dataset.choose, { service: target.dataset.service, fromChoice: true });
+    } else if (target.matches('[data-option], [data-brief-option]')) {
+      if (target.hasAttribute('data-brief-option')) {
+        const scenario = target.dataset.briefOption;
+        if (state.scenario !== scenario) {
+          const previous = serviceBriefs[state.service].scenarios[state.scenario];
+          for (const [name] of previous?.fields || []) delete state.fields[name];
+        }
+        state.scenario = scenario;
+      } else {
+        const optionIndex = Number(target.dataset.option);
+        if (state.step === 0) {
+          const scenario = Object.keys(quiz[state.mode].scenarios)[optionIndex];
+          if (state.scenario !== scenario) state.answers.length = 0;
+          state.scenario = scenario;
+        }
+        state.answers[state.step] = questionsForQuiz()[state.step][1][optionIndex];
+      }
+      for (const button of content.querySelectorAll('[data-option], [data-brief-option]')) {
+        button.setAttribute('aria-pressed', String(button === target));
+      }
+      content.querySelector('.dialog-status').textContent = '';
+    } else if (target.hasAttribute('data-back')) {
+      const form = content.querySelector('[data-flow-form=request]');
+      if (form) state.fields = Object.fromEntries(new FormData(form));
+      if (quiz[state.mode] && state.step > 0) {
+        state.step--;
+        renderQuestion();
+      } else if (inlineRoute && state.mode === 'brief' && form) {
+        renderBriefQuestion();
+      } else {
+        renderChooser();
+      }
+    }
+  });
+
+  content.addEventListener('input', event => {
+    if (['contact', 'name', 'city', 'description'].includes(event.target.name)) {
+      event.target.setCustomValidity('');
+    }
+    if (event.target.closest('.brief-options')) {
+      event.target.form.elements.description.setCustomValidity('');
+    }
+  });
+
+  function validateAttachment(input) {
+    const file = input.files[0];
+    const extension = file?.name.split('.').pop().toLowerCase();
+    let message = '';
+    if (file && !attachmentTypes[input.dataset.type].includes(extension)) {
+      message = 'Выберите файл одного из форматов, указанных под полем.';
+    } else if (file && file.size > attachmentLimitMiB * 1024 * 1024) {
+      message = `Выберите файл размером до ${attachmentLimitMiB} МБ.`;
+    } else if (file && !file.size) {
+      message = 'Файл пуст. Выберите другой файл.';
+    }
+    input.setCustomValidity(message);
+  }
+
+  content.addEventListener('change', event => {
+    if (event.target.name === 'attachment') {
+      validateAttachment(event.target);
+      event.target.form.elements.description.setCustomValidity('');
+      event.target.reportValidity();
+    }
+    if (state?.mode === 'brief' && event.target.name === 'scenario') {
+      const form = event.target.form;
+      form.elements.description.setCustomValidity('');
+      renderBriefFields(form);
+    }
+  });
+
+  content.addEventListener('submit', event => {
+    event.preventDefault();
+    const form = event.target;
+    const step = form.dataset.flowForm;
+    if (step === 'quiz' || step === 'brief-choice') {
+      const isBrief = step === 'brief-choice';
+      const selected = isBrief ? state.scenario : state.answers[state.step];
+      if (!selected) {
+        content.querySelector('.dialog-status').textContent = 'Выберите один вариант.';
+        content.querySelector(isBrief ? '[data-brief-option]' : '[data-option]').focus();
+        return;
+      }
+      if (isBrief) {
+        renderBriefForm(state.scenario);
+      } else if (++state.step === questionsForQuiz().length) {
+        renderForm();
+      } else {
+        renderQuestion();
+      }
+      return;
+    }
+    for (const field of form.querySelectorAll('input[required]:not([name="contact"]), textarea[required]')) {
+      field.setCustomValidity(field.value.trim() ? '' : 'Заполните это поле.');
+    }
+    if (state.mode === 'project' || state.mode === 'brief') {
+      const description = form.elements.description;
+      const scenario = state.mode === 'brief' && briefScenario(form);
+      const hasScenarioDetails = scenario && scenario.fields.some(([name]) => form.elements.namedItem(name).value.trim());
+      const hasDetails = description.value.trim() || form.elements.attachment.files.length || hasScenarioDetails;
+      const missingDetails = scenario
+        ? 'Опишите задачу, приложите файл или заполните детали объекта.'
+        : 'Приложите файл или кратко опишите задачу.';
+      description.setCustomValidity(hasDetails ? '' : missingDetails);
+    }
+    const contactField = form.elements.contact;
+    const contactValue = contactField.value.trim();
+    const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactValue);
+    const phone = /^[+\d\s()-]+$/.test(contactValue) && /^\d{10,15}$/.test(contactValue.replace(/\D/g, ''));
+    contactField.setCustomValidity(email || phone ? '' : 'Введите телефон или электронную почту.');
+    if (form.reportValidity()) renderDone(form);
+  });
+
+  return {
+    start,
+    focusHeading,
+    clear() {
+      content.replaceChildren();
+      state = null;
+    }
+  };
 }
 
-function start(mode, { service = '', scenario = '', fromChoice = false } = {}) {
-  const selected = quiz[mode]?.scenarios[scenario];
-  state = { mode, service, fromChoice, scenario: selected ? scenario : '', step: selected ? 1 : 0, answers: selected ? [selected.label] : [], fields: {} };
-  if (mode === 'choose') renderChooser();
-  else if (quiz[mode]) renderQuestion();
-  else if (mode === 'brief') renderBriefForm(scenario);
-  else renderForm();
+const modalFlow = createRequestFlow(document.getElementById('request-content'));
+const inlinePanel = document.querySelector('[data-inline-mode]');
+if (inlinePanel) {
+  const route = { mode: inlinePanel.dataset.inlineMode, service: inlinePanel.dataset.service };
+  createRequestFlow(inlinePanel, route).start(route.mode, route);
 }
 
+let opener;
 document.addEventListener('click', event => {
   const target = event.target.closest('button[data-open]');
   if (!target) return;
   opener = target;
-  start(target.dataset.open, { service: target.dataset.service, scenario: target.dataset.scenario });
+  modalFlow.start(target.dataset.open, { service: target.dataset.service, scenario: target.dataset.scenario });
   dialog.showModal();
-  focusHeading();
+  modalFlow.focusHeading();
 });
 
 dialog.querySelector('.dialog-close').addEventListener('click', () => dialog.close());
@@ -367,112 +552,6 @@ dialog.addEventListener('click', event => {
   if (event.target === dialog) dialog.close();
 });
 dialog.addEventListener('close', () => {
-  content.replaceChildren();
-  state = null;
+  modalFlow.clear();
   opener?.focus();
-});
-
-content.addEventListener('click', event => {
-  const target = event.target.closest('button');
-  if (!target) return;
-  if (target.hasAttribute('data-done')) {
-    dialog.close();
-  } else if (target.hasAttribute('data-choose')) {
-    start(target.dataset.choose, { service: target.dataset.service, fromChoice: true });
-  } else if (target.hasAttribute('data-option')) {
-    const optionIndex = Number(target.dataset.option);
-    if (state.step === 0) {
-      const scenario = Object.keys(quiz[state.mode].scenarios)[optionIndex];
-      if (state.scenario !== scenario) state.answers.length = 0;
-      state.scenario = scenario;
-    }
-    state.answers[state.step] = questionsForQuiz()[state.step][1][optionIndex];
-    for (const button of content.querySelectorAll('[data-option]')) {
-      button.setAttribute('aria-pressed', String(button === target));
-    }
-    content.querySelector('.dialog-status').textContent = '';
-  } else if (target.hasAttribute('data-back')) {
-    if (quiz[state.mode] && state.step > 0) {
-      const form = content.querySelector('#request-form');
-      if (form) state.fields = Object.fromEntries(new FormData(form));
-      state.step--;
-      renderQuestion();
-    } else {
-      renderChooser();
-    }
-  }
-});
-
-content.addEventListener('input', event => {
-  if (['contact', 'name', 'city', 'description'].includes(event.target.name)) {
-    event.target.setCustomValidity('');
-  }
-  if (event.target.closest('.brief-options')) {
-    event.target.form.elements.description.setCustomValidity('');
-  }
-});
-
-function validateAttachment(input) {
-  const file = input.files[0];
-  const extension = file?.name.split('.').pop().toLowerCase();
-  let message = '';
-  if (file && !attachmentTypes[input.dataset.type].includes(extension)) {
-    message = 'Выберите файл одного из форматов, указанных под полем.';
-  } else if (file && file.size > attachmentLimitMiB * 1024 * 1024) {
-    message = `Выберите файл размером до ${attachmentLimitMiB} МБ.`;
-  } else if (file && !file.size) {
-    message = 'Файл пуст. Выберите другой файл.';
-  }
-  input.setCustomValidity(message);
-}
-
-content.addEventListener('change', event => {
-  if (event.target.name === 'attachment') {
-    validateAttachment(event.target);
-    event.target.form.elements.description.setCustomValidity('');
-    event.target.reportValidity();
-  }
-  if (state?.mode === 'brief' && event.target.name === 'scenario') {
-    const form = event.target.form;
-    form.elements.description.setCustomValidity('');
-    renderBriefFields(form);
-  }
-});
-
-content.addEventListener('submit', event => {
-  event.preventDefault();
-  if (event.target.id === 'quiz-step') {
-    if (!state.answers[state.step]) {
-      content.querySelector('.dialog-status').textContent = 'Выберите один вариант.';
-      content.querySelector('[data-option]').focus();
-      return;
-    }
-    state.step++;
-    if (state.step === questionsForQuiz().length) {
-      renderForm();
-    } else {
-      renderQuestion();
-    }
-    return;
-  }
-  const form = event.target;
-  for (const field of form.querySelectorAll('input[required]:not([name="contact"]), textarea[required]')) {
-    field.setCustomValidity(field.value.trim() ? '' : 'Заполните это поле.');
-  }
-  if (state.mode === 'project' || state.mode === 'brief') {
-    const description = form.elements.description;
-    const scenario = state.mode === 'brief' && briefScenario(form);
-    const hasScenarioDetails = scenario && scenario.fields.some(([name]) => form.elements.namedItem(name).value.trim());
-    const hasDetails = description.value.trim() || form.elements.attachment.files.length || hasScenarioDetails;
-    const missingDetails = scenario
-      ? 'Опишите задачу, приложите файл или заполните детали объекта.'
-      : 'Приложите файл или кратко опишите задачу.';
-    description.setCustomValidity(hasDetails ? '' : missingDetails);
-  }
-  const contactField = form.elements.contact;
-  const contactValue = contactField.value.trim();
-  const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactValue);
-  const phone = /^[+\d\s()-]+$/.test(contactValue) && /^\d{10,15}$/.test(contactValue.replace(/\D/g, ''));
-  contactField.setCustomValidity(email || phone ? '' : 'Введите телефон или электронную почту.');
-  if (form.reportValidity()) renderDone(form);
 });

@@ -337,12 +337,30 @@ function contact(service) {
   </div></section>`;
 }
 
+function inlineQuiz(service) {
+  const detail = service?.detail;
+  const title = detail?.estimateTitle || 'С чего начнём ваш проект?';
+  const intro = detail?.estimateCopy || 'Выберите услугу, чтобы уточнить объём работ и данные для расчёта.';
+  const mode = service ? service.quiz || 'brief' : 'choose';
+  return `<section class="section inline-quiz-section" id="quiz" aria-labelledby="inline-quiz-title">
+    <div class="shell inline-quiz">
+      <div class="quiz-aside">
+        <div><h2 id="inline-quiz-title">${title}</h2><p>${intro}</p></div>
+        <div class="quiz-aside-contact"><span>Удобнее поговорить?</span><a href="tel:${contacts.tel}">${contacts.phone}</a></div>
+      </div>
+      <div class="quiz-panel" data-inline-mode="${mode}" data-service="${service?.slug || ''}">
+        <noscript><p>Чтобы пройти опрос, включите JavaScript. Можно также <a href="mailto:${contacts.email}">написать на почту</a>.</p></noscript>
+      </div>
+    </div>
+  </section>`;
+}
+
 function homeHeroLayout(media, { heading = 'h1', worksHref = '#works', preview = false } = {}) {
   return `<div class="hero-layout">
       <div class="shell hero-copy"><p class="kicker">КАВКАЗСКИЕ МИНЕРАЛЬНЫЕ ВОДЫ</p><${heading}>Ремонт квартир<br> и строительство<br> <em>под ключ</em></${heading}>
       <p class="hero-intro">Ремонтируем квартиры к заселению и сдаче. Строим частные дома и объекты для бизнеса, берём отдельные этапы и монтаж инженерных сетей.</p>
       <div class="actions">${button('Запросить смету', 'choose')}${preview ? `<a class="button button-outline" href="${worksHref}">Смотреть работы</a>` : button('Передать проект или ТЗ', 'project', '', 'outline')}</div>
-      ${preview ? '' : `<a class="service-works-link" href="${worksHref}">Смотреть работы</a>`}</div>
+      ${preview ? '' : `<div class="hero-links"><a class="service-works-link" href="#quiz">Ответить на вопросы</a><a class="service-works-link" href="${worksHref}">Смотреть работы</a></div>`}</div>
       <figure class="hero-media">
         ${media}
       </figure>
@@ -389,6 +407,7 @@ function homePage() {
       <div><strong>Платежи по этапам</strong><span>В договоре укажем этапы, сроки и суммы платежей.</span></div>
     </div>
   </section>
+  ${inlineQuiz()}
   ${servicesSection()}
   ${works(services.map(item => {
     const [file, title, detail] = item.example;
@@ -444,8 +463,6 @@ function detailedServiceSections(item) {
     <div class="section-header"><h2>${detail.processTitle}</h2></div>
     <ol class="process-grid">${detail.process.map(([title, copy]) => `<li><h3>${title}</h3><p>${copy}</p></li>`).join('')}</ol>
   </div></section>
-  <section class="section service-estimate"><div class="shell estimate-layout"><div><h2>${detail.estimateTitle}</h2><p>${detail.estimateCopy}</p></div>
-    <div class="actions">${button(item.action, mode, slug)}${detail.projectAction ? button(detail.projectAction, 'project', slug, 'outline') : ''}</div></div></section>
   ${faq(item.faq)}`;
 }
 
@@ -458,8 +475,9 @@ function servicePage(item) {
     <p class="hero-intro">${item.intro}</p><p class="service-offer">${detail.offer}</p>
     <div class="actions">${button(item.action, mode, slug)}${detail.projectAction ? button(detail.projectAction, 'project', slug, 'outline') : ''}</div>
     ${detail.actionNote ? `<p class="action-note">${detail.actionNote}</p>` : ''}<div class="hero-routes" role="group" aria-label="Уточнить задачу">${detail.shortScenarios.map((text, index) => button(text, mode, slug, 'outline', detail.scenarios[index][0])).join('')}</div>
-    <a class="service-works-link" href="#works">Смотреть работы</a></div>
+    <div class="hero-links"><a class="service-works-link" href="#quiz">Ответить на вопросы</a><a class="service-works-link" href="#works">Смотреть работы</a></div></div>
     <figure class="hero-media">${photo(item.images[0], { priority: true })}</figure></div></div></section>
+    ${inlineQuiz(item)}
     ${detailedServiceSections(item)}`;
 }
 
@@ -471,7 +489,7 @@ function page(service, { preview = false } = {}) {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="${service?.intro || 'DART. Ремонт квартир, строительство домов и коммерческих объектов, инженерные коммуникации на Кавказских Минеральных Водах.'}">
-<title>${title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=audit-1"><script defer src="./interactive.js?v=audit-1"></script>
+<title>${title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=open-quiz-1"><script defer src="./interactive.js?v=open-quiz-1"></script>
 </head><body>
 ${header(service, preview)}
 <main id="content">${mainContent}</main>
