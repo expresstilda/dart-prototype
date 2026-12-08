@@ -148,7 +148,7 @@ const dialog = document.getElementById('request-dialog');
 const demoNote = `<p class="dialog-note">Это демоформа. Для заявки <a href="tel:${dialog.dataset.tel}">позвоните</a> или <a href="mailto:${dialog.dataset.email}">напишите на почту</a>.</p>`;
 const serviceChoices = [
   ['repair', 'remont-kvartir', 'Ремонт квартиры', 'living-room-768'],
-  ['house', 'chastnye-doma', 'Строительство дома', 'cottage'],
+  ['house', 'chastnye-doma', 'Частный дом', 'cottage'],
   ['brief', 'turizm-i-biznes', 'Туризм и бизнес', 'modular-cabins-768'],
   ['brief', 'krupnoe-stroitelstvo', 'Крупный объект', 'large-residential-768'],
   ['brief', 'inzhenernye-seti', 'Инженерные сети', 'floor-heating-768']

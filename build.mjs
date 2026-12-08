@@ -339,8 +339,8 @@ function contact(service) {
 
 function inlineQuiz(service) {
   const detail = service?.detail;
-  const title = detail?.estimateTitle || 'С чего начнём ваш проект?';
-  const intro = detail?.estimateCopy || 'Выберите услугу, чтобы уточнить объём работ и данные для расчёта.';
+  const title = detail?.estimateTitle || 'Подготовьте данные для сметы';
+  const intro = detail?.estimateCopy || 'По ответам уточним объём работ и скажем, что нужно для расчёта.';
   const mode = service ? service.quiz || 'brief' : 'choose';
   return `<section class="section inline-quiz-section" id="quiz" aria-labelledby="inline-quiz-title">
     <div class="shell inline-quiz">
@@ -489,7 +489,7 @@ function page(service, { preview = false } = {}) {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="${service?.intro || 'DART. Ремонт квартир, строительство домов и коммерческих объектов, инженерные коммуникации на Кавказских Минеральных Водах.'}">
-<title>${title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=open-quiz-1"><script defer src="./interactive.js?v=open-quiz-1"></script>
+<title>${title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=open-quiz-2"><script defer src="./interactive.js?v=open-quiz-2"></script>
 </head><body>
 ${header(service, preview)}
 <main id="content">${mainContent}</main>
