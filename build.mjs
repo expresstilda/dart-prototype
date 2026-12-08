@@ -489,7 +489,7 @@ function page(service, { preview = false } = {}) {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="${service?.intro || 'DART. Ремонт квартир, строительство домов и коммерческих объектов, инженерные коммуникации на Кавказских Минеральных Водах.'}">
-<title>${title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=open-quiz-2"><script defer src="./interactive.js?v=open-quiz-2"></script>
+<title>${title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=open-quiz-photos"><script defer src="./interactive.js?v=open-quiz-photos"></script>
 </head><body>
 ${header(service, preview)}
 <main id="content">${mainContent}</main>

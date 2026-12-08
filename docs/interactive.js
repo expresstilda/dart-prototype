@@ -3,10 +3,11 @@ const quiz = {
     name: 'Ремонт квартиры',
     entry: 'Какой ремонт планируете?',
     scenarios: {
-      new: { label: 'Ремонт в новостройке', question: ['Какую отделку сделал застройщик?', ['Без отделки', 'Предчистовая отделка', 'Чистовая отделка', 'Пока не знаю']] },
-      secondary: { label: 'Ремонт во вторичном жилье', question: ['Какой объём работ нужен?', ['Вся квартира', 'Одна жилая комната', 'Кухня или санузел', 'Несколько помещений', 'Отдельные работы']] },
+      new: { label: 'Ремонт в новостройке', photo: 'quiz-apartment-new', question: ['Какую отделку сделал застройщик?', ['Без отделки', 'Предчистовая отделка', 'Чистовая отделка', 'Пока не знаю']] },
+      secondary: { label: 'Ремонт во вторичном жилье', photo: 'quiz-apartment-secondary', question: ['Какой объём работ нужен?', ['Вся квартира', 'Одна жилая комната', 'Кухня или санузел', 'Несколько помещений', 'Отдельные работы']] },
       rental: {
         label: 'Подготовка квартиры под сдачу',
+        photo: 'living-room-768',
         question: ['Что нужно сделать перед сдачей?', ['Отделать квартиру в новостройке', 'Освежить существующую отделку', 'Сделать ремонт с демонтажом', 'Нужна помощь с оценкой']],
         timing: ['К какому сроку квартира нужна под сдачу?', ['В течение двух месяцев', 'Через 2–4 месяца', 'Позже', 'Точной даты пока нет']]
       }
@@ -20,9 +21,9 @@ const quiz = {
     name: 'Строительство дома',
     entry: 'На каком этапе вы сейчас?',
     scenarios: {
-      project: { label: 'Есть участок и готовый проект', question: ['До какой стадии нужно построить дом?', ['Коробка', 'Тёплый контур с окнами и дверями', 'Дом с коммуникациями и отделкой', 'Только отдельный этап', 'Хочу сравнить варианты']] },
-      plot: { label: 'Участок есть, проект ещё не готов', question: ['В чём нужна помощь на старте?', ['Обсудить планировку и площадь', 'Оценить участок, подъезд и коммуникации', 'Доработать эскиз до проекта', 'Сначала обсудить бюджет']] },
-      looking: { label: 'Ещё выбираю участок', question: ['Как продвигается поиск участка?', ['Есть участок на примете', 'Выбрал район и ищу участок', 'Хочу понять бюджет до покупки', 'Только начинаю выбирать']] }
+      project: { label: 'Есть участок и готовый проект', photo: 'cottage', question: ['До какой стадии нужно построить дом?', ['Коробка', 'Тёплый контур с окнами и дверями', 'Дом с коммуникациями и отделкой', 'Только отдельный этап', 'Хочу сравнить варианты']] },
+      plot: { label: 'Участок есть, проект ещё не готов', photo: 'quiz-site-ready', question: ['В чём нужна помощь на старте?', ['Обсудить планировку и площадь', 'Оценить участок, подъезд и коммуникации', 'Доработать эскиз до проекта', 'Сначала обсудить бюджет']] },
+      looking: { label: 'Ещё выбираю участок', photo: 'quiz-site-search', question: ['Как продвигается поиск участка?', ['Есть участок на примете', 'Выбрал район и ищу участок', 'Хочу понять бюджет до покупки', 'Только начинаю выбирать']] }
     },
     questions: [
       ['Какую площадь дома планируете?', ['До 100 м²', '101–150 м²', '151–250 м²', 'Больше 250 м²', 'Пока не знаю']],
@@ -218,10 +219,14 @@ function createRequestFlow(content, inlineRoute = null) {
     return '<button class="button button-back" type="button" data-back>Назад</button>';
   }
 
+  function choiceImage(file) {
+    return `<img src="./assets/projects/${file}.webp" alt="" width="256" height="144" loading="lazy" decoding="async">`;
+  }
+
   function renderChooser() {
     setScreen(`${heading('Что вы планируете?')}
       <div class="dialog-choices${inlineRoute ? ' quiz-service-choices' : ''}">${serviceChoices.map(([mode, slug, label, file]) => `<button type="button" data-choose="${mode}" data-service="${slug}">
-        ${inlineRoute ? `<img src="./assets/projects/${file}.webp" alt="" width="256" height="144" loading="lazy" decoding="async">` : ''}<span>${label}</span></button>`).join('')}
+        ${inlineRoute ? choiceImage(file) : ''}<span>${label}</span></button>`).join('')}
       <button type="button" data-choose="project">Передать проект или ТЗ</button></div>`);
   }
 
@@ -238,17 +243,26 @@ function createRequestFlow(content, inlineRoute = null) {
   }
 
   function renderQuestion() {
-    const { name } = quiz[state.mode];
+    const { name, scenarios } = quiz[state.mode];
     const questions = questionsForQuiz();
     const [question, options] = questions[state.step];
     const selected = state.answers[state.step];
+    const photos = inlineRoute && state.step === 0 ? Object.values(scenarios).map(item => item.photo) : null;
+    const back = state.step > 0 || state.fromChoice ? backButton() : '';
+    const next = inlineRoute ? '' : `<button class="button button-primary" type="submit">${state.step === questions.length - 1 ? 'К контактам' : 'Продолжить'}</button>`;
+    const tag = inlineRoute ? 'div' : 'form';
     setScreen(`${progress(name, state.step + 1, questions.length + Number(Boolean(inlineRoute)))}
-      <form data-flow-form="quiz">${heading(question)}
-      <div class="dialog-choices" role="group" aria-label="Варианты ответа">
-      ${options.map((option, index) => `<button type="button" data-option="${index}" aria-pressed="${selected === option}">${option}</button>`).join('')}
-      </div><p class="dialog-status" role="status"></p><div class="dialog-actions">
-      ${state.step > 0 || state.fromChoice ? backButton() : ''}
-      <button class="button button-primary" type="submit">${state.step === questions.length - 1 ? 'К контактам' : 'Продолжить'}</button></div></form>`);
+      <${tag}${inlineRoute ? '' : ' data-flow-form="quiz"'}>${heading(question)}
+      <div class="dialog-choices${photos ? ' quiz-photo-choices' : ''}" role="group" aria-label="Варианты ответа">
+      ${options.map((option, index) => `<button type="button" data-option="${index}" aria-pressed="${selected === option}">${photos ? `${choiceImage(photos[index])}<span>${option}</span>` : option}</button>`).join('')}
+      </div>${inlineRoute ? '' : '<p class="dialog-status" role="status"></p>'}
+      ${back || next ? `<div class="dialog-actions">${back}${next}</div>` : ''}</${tag}>`);
+  }
+
+  function advanceQuiz() {
+    state.step++;
+    if (state.step === questionsForQuiz().length) renderForm();
+    else renderQuestion();
   }
 
   function attachmentField(label, type = 'project') {
@@ -323,14 +337,11 @@ function createRequestFlow(content, inlineRoute = null) {
   function renderBriefQuestion() {
     const brief = serviceBriefs[state.service];
     setScreen(`${progress(serviceNames[state.service], 1, 2)}
-      <form data-flow-form="brief-choice">${heading(brief.scenarioLabel)}
+      ${heading(brief.scenarioLabel)}
         <div class="dialog-choices" role="group" aria-label="Варианты ответа">
           ${Object.entries(brief.scenarios).map(([id, item]) => `<button type="button" data-brief-option="${id}" aria-pressed="${id === state.scenario}">${item.label}</button>`).join('')}
         </div>
-        <p class="dialog-status" role="status"></p><div class="dialog-actions">
-          ${state.fromChoice ? backButton() : ''}<button class="button button-primary" type="submit">Продолжить</button>
-        </div>
-      </form>`);
+      ${state.fromChoice ? `<div class="dialog-actions">${backButton()}</div>` : ''}`);
   }
 
   function renderBriefForm(scenario) {
@@ -424,7 +435,12 @@ function createRequestFlow(content, inlineRoute = null) {
         }
         state.answers[state.step] = questionsForQuiz()[state.step][1][optionIndex];
       }
-      for (const button of content.querySelectorAll('[data-option], [data-brief-option]')) {
+      if (inlineRoute) {
+        if (state.mode === 'brief') renderBriefForm(state.scenario);
+        else advanceQuiz();
+        return;
+      }
+      for (const button of content.querySelectorAll('[data-option]')) {
         button.setAttribute('aria-pressed', String(button === target));
       }
       content.querySelector('.dialog-status').textContent = '';
@@ -481,22 +497,13 @@ function createRequestFlow(content, inlineRoute = null) {
   content.addEventListener('submit', event => {
     event.preventDefault();
     const form = event.target;
-    const step = form.dataset.flowForm;
-    if (step === 'quiz' || step === 'brief-choice') {
-      const isBrief = step === 'brief-choice';
-      const selected = isBrief ? state.scenario : state.answers[state.step];
-      if (!selected) {
+    if (form.dataset.flowForm === 'quiz') {
+      if (!state.answers[state.step]) {
         content.querySelector('.dialog-status').textContent = 'Выберите один вариант.';
-        content.querySelector(isBrief ? '[data-brief-option]' : '[data-option]').focus();
+        content.querySelector('[data-option]').focus();
         return;
       }
-      if (isBrief) {
-        renderBriefForm(state.scenario);
-      } else if (++state.step === questionsForQuiz().length) {
-        renderForm();
-      } else {
-        renderQuestion();
-      }
+      advanceQuiz();
       return;
     }
     for (const field of form.querySelectorAll('input[required]:not([name="contact"]), textarea[required]')) {
