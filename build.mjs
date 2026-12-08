@@ -64,13 +64,13 @@ function photo([file, label], { alt = label, priority = false } = {}) {
   return `<img src="./assets/projects/${file}.webp" alt="${alt}" ${load}>`;
 }
 
-function header(service) {
+function header(service, preview) {
   return `<a class="skip" href="#content">К содержанию</a>
   <header class="site-header"><div class="shell header-layout">
     <a class="wordmark" href="${home}" aria-label="DART — главная"><span class="brand-mark" aria-hidden="true"></span>DART</a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Меню <span aria-hidden="true"></span></button>
     <nav id="site-nav" class="main-nav" aria-label="Основное меню">
-      <a ${service ? '' : 'aria-current="page"'} href="${home}">Главная</a>
+      <a ${service || preview ? '' : 'aria-current="page"'} href="${home}">Главная</a>
       <details class="services-menu"><summary ${service ? 'class="active"' : ''}>Услуги</summary><div class="menu-panel">
         ${services.map(item => `<a ${service?.slug === item.slug ? 'aria-current="page"' : ''} href="./${item.slug}.html">${item.nav}</a>`).join('')}
       </div></details>
@@ -126,18 +126,44 @@ function contact(service) {
   </div></section>`;
 }
 
+function homeHeroLayout(media, { heading = 'h1', worksHref = '#works' } = {}) {
+  return `<div class="hero-layout">
+      <div class="shell hero-copy"><p class="kicker">КАВКАЗСКИЕ МИНЕРАЛЬНЫЕ ВОДЫ</p><${heading}>Ремонт квартир<br> и строительство<br> <em>под ключ</em></${heading}>
+      <p class="hero-intro">Ремонтируем квартиры в новостройках и вторичном жилье. Строим частные дома, базы отдыха, гостиницы и многоквартирные объекты. Монтируем инженерные сети.</p>
+      <div class="actions">${button('Запросить смету', 'choose')}<a class="button button-outline" href="${worksHref}">Смотреть работы</a></div></div>
+      <figure class="hero-media">
+        ${media}
+      </figure>
+    </div>`;
+}
+
+const heroVariants = [
+  { id: 'hero-floor', title: 'Укладка деревянного пола', file: 'apartment-floor' },
+  { id: 'hero-tile', title: 'Укладка плитки', file: 'apartment-tile' },
+  { id: 'hero-door', title: 'Монтаж межкомнатной двери', file: 'apartment-door' }
+];
+
+function heroPreview() {
+  return `<div class="shell hero-preview-intro">
+    <h1>Варианты первого экрана</h1>
+    <nav aria-label="Варианты изображения">${heroVariants.map(({ id, title }, index) => `<a href="#${id}">${index + 1}. ${title}</a>`).join('')}</nav>
+  </div>
+  ${heroVariants.map(({ id, title, file }, index) => {
+    const loading = index === 0 ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"';
+    const media = `<img src="./assets/hero/${file}.webp" alt="" width="2060" height="763" ${loading}>
+        <figcaption>${index + 1}. ${title}</figcaption>`;
+    return `<section class="hero home-hero hero-preview-variant" id="${id}" aria-label="${index + 1}. ${title}">
+    ${homeHeroLayout(media, { heading: 'h2', worksHref: `${home}#works` })}
+  </section>`;
+  }).join('\n  ')}`;
+}
+
 function homePage() {
   const featured = services[2];
+  const media = `${photo(featured.images[0], { priority: true })}
+        <figcaption><a href="./${featured.slug}.html#works">Модульные дома с террасой</a></figcaption>`;
   return `<section class="hero home-hero">
-    <div class="hero-layout">
-      <div class="shell hero-copy"><p class="kicker">КАВКАЗСКИЕ МИНЕРАЛЬНЫЕ ВОДЫ</p><h1>Ремонт квартир<br> и строительство<br> <em>под ключ</em></h1>
-      <p class="hero-intro">Ремонтируем квартиры в новостройках и вторичном жилье. Строим частные дома, базы отдыха, гостиницы и многоквартирные объекты. Монтируем инженерные сети.</p>
-      <div class="actions">${button('Запросить смету', 'choose')}<a class="button button-outline" href="#works">Смотреть работы</a></div></div>
-      <figure class="hero-media">
-        ${photo(featured.images[0], { priority: true })}
-        <figcaption><a href="./${featured.slug}.html#works">Модульные дома с террасой</a></figcaption>
-      </figure>
-    </div>
+    ${homeHeroLayout(media)}
     <div class="shell trust-strip"><div><strong>Около 60 человек</strong><span>в постоянной команде</span></div><div><strong>Договор и оплата по этапам</strong><span>согласуем условия гарантии</span></div><div><strong>Помощь с материалами</strong><span>подбор и закупка</span></div></div>
   </section>
   ${servicesSection()}
@@ -178,17 +204,18 @@ function servicePage(item) {
     <div class="shell review-link"><a href="${home}#reviews">Отзывы о работе команды</a></div>`;
 }
 
-function page(service) {
-  const title = service ? `${service.title} на Кавминводах | DART` : 'DART — ремонт и строительство на Кавминводах';
+function page(service, { preview = false } = {}) {
+  const title = preview ? 'Варианты первого экрана | DART' : service ? `${service.title} на Кавминводах | DART` : 'DART — ремонт и строительство на Кавминводах';
+  const mainContent = preview ? heroPreview() : `${service ? servicePage(service) : homePage()}${contact(service)}`;
   return `<!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="${service?.intro || 'DART. Ремонт квартир, строительство домов и коммерческих объектов, инженерные коммуникации на Кавказских Минеральных Водах.'}">
-<title>${title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=home-detail"><script defer src="./interactive.js?v=project"></script>
+<title>${title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=${preview ? 'hero-preview' : 'home-detail'}"><script defer src="./interactive.js?v=project"></script>
 </head><body>
-${header(service)}
-<main id="content">${service ? servicePage(service) : homePage()}${contact(service)}</main>
+${header(service, preview)}
+<main id="content">${mainContent}</main>
 <footer class="site-footer"><div class="shell footer-layout"><a class="wordmark" href="${home}" aria-label="DART — главная"><span class="brand-mark" aria-hidden="true"></span>DART</a><span>Ремонт и строительство на Кавминводах</span><a href="${home}#services">Услуги</a><a href="${home}#contacts">Контакты</a></div></footer>
 <dialog id="request-dialog" aria-label="Заявка на проект"><div class="dialog-layout"><button type="button" class="dialog-close" aria-label="Закрыть">×</button><div id="request-content"></div></div></dialog>
 </body></html>\n`;
@@ -197,6 +224,7 @@ ${header(service)}
 await mkdir(root, { recursive: true });
 await Promise.all([
   writeFile(new URL('index.html', root), page()),
+  writeFile(new URL('hero-variants.html', root), page(undefined, { preview: true })),
   ...services.map(item => writeFile(new URL(item.slug + '.html', root), page(item)))
 ]);
-console.log(`Generated six pages in ${fileURLToPath(root)}`);
+console.log(`Generated ${services.length + 2} pages in ${fileURLToPath(root)}`);
