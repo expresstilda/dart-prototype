@@ -303,16 +303,19 @@ const clientReviews = [
   {
     direction: 'remont-kvartir',
     service: 'Ремонт квартиры',
+    author: 'Елизавета',
     quote: 'Заказывали ремонт в одной комнате под ключ, остались очень довольны. Чётко услышали все пожелания, подсказали, как сделать лучше. Сделали всё добросовестно, качественно и в срок. Сами закупали черновые материалы, убирали за собой. Сами выявили недостаток и предложили выход. Будем обращаться снова, всем рекомендую!'
   },
   {
     direction: 'chastnye-doma',
     service: 'Строительство дома',
+    author: 'Андрей',
     quote: 'Выражаем огромную благодарность за наш замечательный дом! Это наш с супругом первый дом, и мы не пожалели, что выбрали эту компанию. В кратчайшие сроки — 1,5 месяца — возвели дом, что нас очень порадовало. Руководитель Давид оперативно отвечал на наши вопросы и решал все вопросы по месту. Работы по коммуникациям и запуску отопления тоже выполнены на «отлично» и в срок. Однозначно рекомендую! Слово они держать умеют, дело своё делать тоже!'
   },
   {
     direction: 'chastnye-doma',
     service: 'Дом с индивидуальной планировкой',
+    author: 'Хасан',
     quote: 'Благодарю коллектив Dart за строительство дома 120 метров с индивидуальной планировкой. Работы выполнены на высочайшем уровне. Работа Давида так же на высочайшем уровне, как профессионально, так и по человеческому отношению к заказчику. Желаю компании дальнейшего развития и процветания!'
   }
 ];
@@ -322,8 +325,8 @@ function reviews(direction) {
   if (!entries.length) return '';
   return `<section class="section reviews-section" id="reviews"><div class="shell">
     <div class="section-header"><h2>Отзывы</h2></div>
-    <div class="review-grid${direction ? ' service-review-grid' : ''}">${entries.map(({ service, quote }) => `<figure class="review-card">
-      <figcaption><h3>${service}</h3></figcaption>
+    <div class="review-grid${direction ? ' service-review-grid' : ''}">${entries.map(({ service, author, quote }) => `<figure class="review-card">
+      <figcaption><h3>${service}</h3><p class="review-author">${author}</p></figcaption>
       <blockquote><p>${quote}</p></blockquote>
     </figure>`).join('')}</div>
   </div></section>`;
@@ -509,7 +512,7 @@ function page(service, { preview = false } = {}) {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="${service?.intro || 'DART. Ремонт квартир, строительство домов и коммерческих объектов, инженерные коммуникации на Кавказских Минеральных Водах.'}">
-<title>${title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=max-contact-fit"><script defer src="./interactive.js?v=open-quiz-photos"></script>
+<title>${title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=review-authors"><script defer src="./interactive.js?v=open-quiz-photos"></script>
 </head><body>
 ${header(service, preview)}
 <main id="content">${mainContent}</main>

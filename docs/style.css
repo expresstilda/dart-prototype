@@ -192,6 +192,7 @@ summary::-webkit-details-marker { display: none; }
 .process-grid { padding: 0; margin: 0; list-style: none; }
 .process-grid li { background: var(--mist); }
 .review-card h3 { color: var(--green); }
+.review-author { margin-top: 6px; color: var(--muted); font-size: .92rem; font-weight: 720; }
 .review-card blockquote { margin: 14px 0 0; color: var(--muted); }
 .service-review-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .service-review-grid > :only-child { grid-column: 1 / -1; max-width: 680px; }
