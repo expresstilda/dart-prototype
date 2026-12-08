@@ -438,11 +438,11 @@ function homePage() {
   <section class="team-section" id="team" aria-labelledby="team-title"><div class="shell team-card">
     <div class="team-copy">
       <h2 id="team-title">Обсудите объект с Давидом</h2>
-      <p>Давид руководит командой DART. Расскажите ему, что нужно сделать и в каком состоянии объект. Он подскажет, какие данные нужны для сметы.</p>
+      <p>Давид руководит командой DART. Напишите, в каком городе объект и какие работы нужны. Он подскажет, что подготовить для сметы.</p>
       <p class="team-fact">В постоянной команде DART <strong>около 60 человек</strong>.</p>
     </div>
     <div class="team-actions">
-      <a class="button button-primary" href="tel:${contacts.tel}">Позвонить Давиду</a>
+      <a class="button button-primary" href="${contacts.max}" target="_blank" rel="noopener noreferrer">Написать Давиду в MAX</a>
       <a class="team-email" href="mailto:${contacts.email}">Прислать фото или проект на почту</a>
     </div>
   </div></section>
