@@ -422,9 +422,16 @@ function homePage() {
     </ol>
     <div class="actions">${button('Передать проект или ТЗ', 'project')}${button('Запросить смету', 'choose', '', 'outline')}</div>
   </div></section>
-  <section class="section team-section"><div class="shell estimate-layout">
-    <div><h2>Кто работает на вашем объекте</h2><p>В постоянной команде DART около 60 человек. По проекту можно связаться с Давидом, чтобы обсудить объём, закупку и порядок работы.</p></div>
-    <a class="button button-outline" href="tel:${contacts.tel}">Позвонить Давиду</a>
+  <section class="team-section" id="team" aria-labelledby="team-title"><div class="shell team-card">
+    <div class="team-copy">
+      <h2 id="team-title">Обсудите объект с Давидом</h2>
+      <p>Давид руководит командой DART. Расскажите ему, что нужно сделать и в каком состоянии объект. Он подскажет, какие данные нужны для сметы.</p>
+      <p class="team-fact">В постоянной команде DART <strong>около 60 человек</strong>.</p>
+    </div>
+    <div class="team-actions">
+      <a class="button button-primary" href="tel:${contacts.tel}">Позвонить Давиду</a>
+      <a class="team-email" href="mailto:${contacts.email}">Прислать фото или проект на почту</a>
+    </div>
   </div></section>
   ${reviews()}
   ${faq([
@@ -489,7 +496,7 @@ function page(service, { preview = false } = {}) {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="${service?.intro || 'DART. Ремонт квартир, строительство домов и коммерческих объектов, инженерные коммуникации на Кавказских Минеральных Водах.'}">
-<title>${title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=open-quiz-photos"><script defer src="./interactive.js?v=open-quiz-photos"></script>
+<title>${title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=team-contact"><script defer src="./interactive.js?v=open-quiz-photos"></script>
 </head><body>
 ${header(service, preview)}
 <main id="content">${mainContent}</main>

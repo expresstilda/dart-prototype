@@ -197,8 +197,15 @@ summary::-webkit-details-marker { display: none; }
 .estimate-layout { grid-template-columns: 1fr auto; align-items: end; }
 .estimate-layout:has(> .actions) { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
 .estimate-layout > .actions { justify-content: flex-end; margin-top: 0; }
-.team-section { background: var(--mist); }
-.team-section p { color: var(--muted); }
+.team-section { padding-bottom: clamp(22px, 3vw, 42px); }
+.team-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, .55fr); border: 1px solid var(--line); border-radius: 17px; overflow: hidden; }
+.team-copy, .team-actions { padding: clamp(20px, 3.2vw, 44px); }
+.team-copy h2 { font-size: clamp(1.7rem, 3.2vw, 2.85rem); }
+.team-copy p { margin-top: 12px; max-width: 39rem; color: var(--muted); }
+.team-copy .team-fact { margin-top: 15px; color: var(--green); font-size: .92rem; }
+.team-actions { display: grid; align-content: center; justify-items: start; gap: 12px; background: var(--mist); }
+.team-email { color: var(--green); text-underline-offset: .22em; }
+.team-section + .reviews-section { padding-top: clamp(30px, 4vw, 60px); }
 
 .inline-quiz-section { padding-block: clamp(28px, 4vw, 58px); scroll-margin-top: 83px; }
 .inline-quiz { display: grid; grid-template-columns: minmax(0, .83fr) minmax(0, 2fr); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; background: var(--mist); }
@@ -309,6 +316,10 @@ dialog::backdrop { background: #13261dc7; }
   .quiz-aside { gap: 12px; }
   .quiz-aside-contact { padding-top: 8px; }
   .quiz-panel { min-height: 0; }
+}
+@media (max-width: 620px) {
+  .team-card { grid-template-columns: minmax(0, 1fr); }
+  .team-actions { border-top: 1px solid var(--line); }
 }
 @media (max-width: 530px) {
   .shell { width: calc(100% - 28px); }
