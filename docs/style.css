@@ -75,7 +75,6 @@ summary::-webkit-details-marker { display: none; }
 .home-hero .hero-media img { object-position: 65% 53%; }
 .home-hero .hero-media::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #0c1511eb 0%, #0c1511b8 30%, #0c15114d 62%, #0c151108 91%); pointer-events: none; }
 .hero-media figcaption { position: absolute; z-index: 2; right: clamp(14px, 3.05vw, 52px); bottom: 20px; padding: 8px 13px; border-radius: 8px; background: var(--paper); color: var(--green); font-size: .83rem; font-weight: 700; }
-.hero-media figcaption a { text-underline-offset: .2em; }
 .hero-preview-intro { padding-block: 26px; }
 .hero-preview-intro h1 { margin-bottom: 12px; font-size: clamp(1.65rem, 3vw, 2.4rem); }
 .hero-preview-intro nav { display: flex; flex-wrap: wrap; gap: 8px 24px; color: var(--green); }
@@ -206,8 +205,7 @@ dialog::backdrop { background: #13261dc7; }
   .hero-media { min-height: 0; aspect-ratio: 1.7; }
   .home-hero .hero-layout { min-height: clamp(540px, 82svh, 670px); }
   .home-hero .hero-copy { align-self: end; padding-block: 42px; }
-  .home-hero .hero-media img { object-position: 66% center; }
-  .hero-preview-variant .hero-media img { object-position: 80% center; }
+  .home-hero .hero-media img { object-position: 80% center; }
   .home-hero .hero-media::after { background: linear-gradient(0deg, #0c1511f2 0%, #0c1511d4 27%, #0c15118a 54%, #0c151112 92%); }
   .home-hero .hero-media figcaption { top: 14px; bottom: auto; }
   .home-hero :is(h1, h2) br { display: none; }

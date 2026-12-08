@@ -154,11 +154,18 @@ function homeHeroLayout(media, { heading = 'h1', worksHref = '#works' } = {}) {
     </div>`;
 }
 
+const tileHero = { id: 'hero-tile', title: 'Укладка плитки', file: 'apartment-tile' };
+
 const heroVariants = [
   { id: 'hero-floor', title: 'Укладка деревянного пола', file: 'apartment-floor' },
-  { id: 'hero-tile', title: 'Укладка плитки', file: 'apartment-tile' },
+  tileHero,
   { id: 'hero-door', title: 'Монтаж межкомнатной двери', file: 'apartment-door' }
 ];
+
+function renovationHeroPhoto(file, { alt = '', priority = false } = {}) {
+  const load = priority ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"';
+  return `<img src="./assets/hero/${file}.webp" alt="${alt}" width="2060" height="763" ${load}>`;
+}
 
 function heroPreview() {
   return `<div class="shell hero-preview-intro">
@@ -166,8 +173,7 @@ function heroPreview() {
     <nav aria-label="Варианты изображения">${heroVariants.map(({ id, title }, index) => `<a href="#${id}">${index + 1}. ${title}</a>`).join('')}</nav>
   </div>
   ${heroVariants.map(({ id, title, file }, index) => {
-    const loading = index === 0 ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"';
-    const media = `<img src="./assets/hero/${file}.webp" alt="" width="2060" height="763" ${loading}>
+    const media = `${renovationHeroPhoto(file, { priority: index === 0 })}
         <figcaption>${index + 1}. ${title}</figcaption>`;
     return `<section class="hero home-hero hero-preview-variant" id="${id}" aria-label="${index + 1}. ${title}">
     ${homeHeroLayout(media, { heading: 'h2', worksHref: `${home}#works` })}
@@ -176,9 +182,7 @@ function heroPreview() {
 }
 
 function homePage() {
-  const featured = services[2];
-  const media = `${photo(featured.images[0], { priority: true })}
-        <figcaption><a href="./${featured.slug}.html#works">Модульные дома с террасой</a></figcaption>`;
+  const media = renovationHeroPhoto(tileHero.file, { alt: 'Мастера укладывают плитку в квартире', priority: true });
   return `<section class="hero home-hero">
     ${homeHeroLayout(media)}
     <div class="shell trust-strip"><div><strong>Около 60 человек</strong><span>в постоянной команде</span></div><div><strong>Договор и оплата по этапам</strong><span>согласуем условия гарантии</span></div><div><strong>Помощь с материалами</strong><span>подбор и закупка</span></div></div>
@@ -229,7 +233,7 @@ function page(service, { preview = false } = {}) {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="${service?.intro || 'DART. Ремонт квартир, строительство домов и коммерческих объектов, инженерные коммуникации на Кавказских Минеральных Водах.'}">
-<title>${title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=${preview ? 'hero-preview' : service ? 'home-detail' : 'reviews'}"><script defer src="./interactive.js?v=project"></script>
+<title>${title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=${preview ? 'hero-preview' : service ? 'home-detail' : 'tile-hero'}"><script defer src="./interactive.js?v=project"></script>
 </head><body>
 ${header(service, preview)}
 <main id="content">${mainContent}</main>
