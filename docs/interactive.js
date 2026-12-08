@@ -39,6 +39,111 @@ const serviceNames = {
   'inzhenernye-seti': 'Инженерные сети'
 };
 
+const serviceBriefs = {
+  'turizm-i-biznes': {
+    heading: 'Обсудить строительство для бизнеса',
+    intro: 'Укажите, что планируете открыть или расширить. Если есть план участка или эскиз, приложите его.',
+    scenarioLabel: 'Какой объект планируете?',
+    description: 'Какие работы нужны к открытию?',
+    attachment: 'План участка, эскиз или ТЗ (если есть)',
+    submit: 'Обсудить запуск объекта',
+    scenarios: {
+      resort: {
+        label: 'База отдыха и гостевые дома',
+        fields: [
+          ['stage', 'На каком этапе проект?', ['Есть участок', 'Есть эскиз или проект', 'Уже строим', 'Расширяем действующую базу']],
+          ['scale', 'Сколько домиков в первой очереди?', 'Например, 4 гостевых дома'],
+          ['timing', 'Когда хотите принять первых гостей?', 'Например, к летнему сезону']
+        ]
+      },
+      hotel: {
+        label: 'Гостиница или гостиничный комплекс',
+        fields: [
+          ['stage', 'Что планируете?', ['Строительство с нуля', 'Достройка объекта', 'Расширение или работы в действующей гостинице']],
+          ['zone', 'В каком корпусе или зоне нужны работы?', 'Например, второй корпус на 12 номеров'],
+          ['timing', 'К какому сроку объект должен быть готов?', 'Например, к началу сезона']
+        ]
+      },
+      restaurant: {
+        label: 'Ресторан',
+        fields: [
+          ['stage', 'В каком состоянии помещение?', ['Строим с нуля', 'Есть помещение под открытие', 'Ресторан уже работает']],
+          ['zone', 'Какие зоны нужно подготовить?', 'Например, зал, кухня и терраса'],
+          ['timing', 'Когда планируете открытие?', 'Укажите дату или ориентир']
+        ]
+      }
+    }
+  },
+  'krupnoe-stroitelstvo': {
+    heading: 'Передать проект или ТЗ',
+    intro: 'Укажите объект и этап, на который ищете подрядчика. Можно приложить ТЗ, ведомость объёмов или нужный раздел проекта.',
+    scenarioLabel: 'Какой подряд рассматриваете?',
+    description: 'Какой объём работ нужно оценить?',
+    attachment: 'ТЗ, ведомость объёмов или раздел проекта (если есть)',
+    submit: 'Передать вводные для расчёта',
+    scenarios: {
+      housing: {
+        label: 'Этап строительства ЖК или апартаментов',
+        fields: [
+          ['zone', 'Какой корпус или секция?', 'Например, корпус 2, секции 1–3'],
+          ['stage', 'На каком этапе объект?', ['Готовим объект к работам', 'Строим', 'Работаем на уже введённом объекте']],
+          ['timing', 'Когда подрядчик должен выйти на объект?', 'Укажите дату или период']
+        ]
+      },
+      institution: {
+        label: 'Работы в гостинице или санатории',
+        fields: [
+          ['zone', 'В каком корпусе или зоне нужны работы?', 'Например, корпус 3, этажи 2–4'],
+          ['access', 'Есть ограничения по доступу или шуму?', 'Например, работы только в дневное время'],
+          ['timing', 'В какой период можно работать?', 'Укажите даты или ориентир']
+        ]
+      },
+      contractor: {
+        label: 'Отдельный объём для генподрядчика',
+        fields: [
+          ['work', 'Какой этап хотите передать?', 'Например, отделка мест общего пользования'],
+          ['supply', 'Кто обеспечивает материалы и технику?', ['Заказчик', 'Подрядчик', 'Часть заказчик, часть подрядчик', 'Ещё обсуждается']],
+          ['timing', 'Когда нужно выйти на площадку?', 'Укажите дату или период']
+        ]
+      }
+    }
+  },
+  'inzhenernye-seti': {
+    heading: 'Обсудить инженерные работы',
+    intro: 'Укажите, какую систему нужно смонтировать. Для первого разговора подойдёт схема, фото или описание.',
+    scenarioLabel: 'Какие работы вам нужны?',
+    description: 'Какие ещё работы или условия нужно учесть?',
+    attachment: 'Схема, фото или раздел проекта (если есть)',
+    submit: 'Обсудить монтаж',
+    scenarios: {
+      pipes: {
+        label: 'Прокладка труб на участке',
+        fields: [
+          ['system', 'Для чего нужен трубопровод?', 'Например, подать воду от колодца к дому'],
+          ['route', 'Откуда и куда проложить трубы?', 'Укажите точки начала и конца'],
+          ['length', 'Какая примерная длина трассы?', 'Например, 25 м']
+        ]
+      },
+      heating: {
+        label: 'Отопление или тёплый пол',
+        fields: [
+          ['system', 'Что нужно смонтировать?', ['Отопление с радиаторами', 'Тёплый пол', 'Отопление и тёплый пол', 'Хочу обсудить варианты']],
+          ['stage', 'Какой монтаж нужен?', ['Новая система', 'Замена существующей системы', 'Расширение системы']],
+          ['area', 'Какая площадь отапливается?', 'Например, 95 м²']
+        ]
+      },
+      'system-project': {
+        label: 'Монтаж по проекту',
+        fields: [
+          ['system', 'Какой раздел проекта нужно выполнить?', 'Например, отопление первого этажа'],
+          ['stage', 'Что уже готово на объекте?', 'Например, есть ввод и выводы под радиаторы'],
+          ['handoff', 'Какие проверки нужны при сдаче?', 'Например, опрессовка перед закрытием труб']
+        ]
+      }
+    }
+  }
+};
+
 const nav = document.getElementById('site-nav');
 const menuToggle = document.querySelector('.menu-toggle');
 const submenu = document.querySelector('.services-menu');
@@ -147,21 +252,65 @@ function renderForm() {
   }
 }
 
+function briefScenario(form) {
+  return serviceBriefs[state.service].scenarios[form.elements.scenario.value];
+}
+
+function renderBriefFields(form) {
+  const fields = briefScenario(form)?.fields || [];
+  form.querySelector('#brief-fields').innerHTML = fields.map(([name, label, values]) => {
+    const control = Array.isArray(values)
+      ? `<select name="${name}"><option value="">Выберите, если известно</option>${values.map(value => `<option>${value}</option>`).join('')}</select>`
+      : `<input name="${name}" placeholder="${values}" maxlength="180">`;
+    return `<label>${label}${control}</label>`;
+  }).join('');
+}
+
+function renderBriefForm(scenario) {
+  const brief = serviceBriefs[state.service];
+  setScreen(`<h2 tabindex="-1">${brief.heading}</h2>
+    <p>${brief.intro}</p>
+    <p class="dialog-note">Демонстрационная форма. Для проверки можно ввести тестовые данные.</p>
+    <form id="request-form"><div class="dialog-fields">
+      <label>${brief.scenarioLabel}<select name="scenario" required><option value="">Выберите вариант</option>
+        ${Object.entries(brief.scenarios).map(([id, item]) => `<option value="${id}"${id === scenario ? ' selected' : ''}>${item.label}</option>`).join('')}
+      </select></label>
+      <label>Город или населённый пункт<input name="city" maxlength="120" required></label>
+      <div id="brief-fields" class="brief-fields"></div>
+      <label>${brief.description}<textarea name="description" rows="3" maxlength="1600"></textarea></label>
+      <label>${brief.attachment}<input type="file" name="attachment" accept=".pdf,.doc,.docx,.xls,.xlsx,.dwg,.png,.jpg,.jpeg"></label>
+      <label>Как к вам обращаться<input name="name" autocomplete="off" maxlength="100" required></label>
+      <label>Телефон или электронная почта<input name="contact" autocomplete="off" maxlength="140" required></label>
+    </div><div class="dialog-actions">
+      <button class="button button-primary" type="submit">${brief.submit}</button>
+    </div></form>`);
+  renderBriefFields(content.querySelector('#request-form'));
+}
+
 function renderDone(form) {
-  const scenario = quiz[state.mode];
-  const city = scenario && form.elements.city.value.trim();
+  const answers = [...state.answers];
+  const city = form.elements.city?.value.trim();
+  if (state.mode === 'brief') {
+    const scenario = briefScenario(form);
+    answers.push(serviceNames[state.service], scenario.label, city);
+    for (const [name, label] of scenario.fields) {
+      const value = form.elements[name].value.trim();
+      if (value) answers.push(`${label} ${value}`);
+    }
+    const attachment = form.elements.attachment.files[0];
+    if (attachment) answers.push(`Файл — ${attachment.name}`);
+  } else if (quiz[state.mode] && city) {
+    answers.push(city);
+  }
   setScreen(`<p class="kicker">ДЕМО ЗАЯВКИ</p><h2 tabindex="-1">Форма заполнена</h2>
     <p>Это прототип. Данные не отправлены.</p>
-    ${scenario ? '<ul class="request-summary"></ul>' : ''}
+    ${answers.length ? '<ul class="request-summary"></ul>' : ''}
     <div class="dialog-actions"><button class="button button-primary" type="button" data-done>Готово</button></div>`);
-  if (scenario) {
-    const summary = content.querySelector('ul');
-    const answers = city ? [...state.answers, city] : state.answers;
-    for (const answer of answers) {
-      const item = document.createElement('li');
-      item.textContent = answer;
-      summary.append(item);
-    }
+  const summary = content.querySelector('.request-summary');
+  for (const answer of answers) {
+    const item = document.createElement('li');
+    item.textContent = answer;
+    summary.append(item);
   }
 }
 
@@ -170,6 +319,7 @@ function start(mode, { service = '', scenario = '', fromChoice = false } = {}) {
   state = { mode, service, fromChoice, scenario: selected ? scenario : '', step: selected ? 1 : 0, answers: selected ? [selected.label] : [], fields: {} };
   if (mode === 'choose') renderChooser();
   else if (quiz[mode]) renderQuestion();
+  else if (mode === 'brief') renderBriefForm(scenario);
   else renderForm();
 }
 
@@ -237,8 +387,13 @@ content.addEventListener('input', event => {
 });
 
 content.addEventListener('change', event => {
-  if (state?.mode === 'project' && event.target.name === 'attachment') {
+  if (event.target.name === 'attachment') {
     event.target.form.elements.description.setCustomValidity('');
+  }
+  if (state?.mode === 'brief' && event.target.name === 'scenario') {
+    const form = event.target.form;
+    form.elements.description.setCustomValidity('');
+    renderBriefFields(form);
   }
 });
 
@@ -262,10 +417,15 @@ content.addEventListener('submit', event => {
   for (const field of form.querySelectorAll('input[required]:not([name="contact"]), textarea[required]')) {
     field.setCustomValidity(field.value.trim() ? '' : 'Заполните это поле.');
   }
-  if (state.mode === 'project') {
+  if (state.mode === 'project' || state.mode === 'brief') {
     const description = form.elements.description;
-    const hasDetails = description.value.trim() || form.elements.attachment.files.length;
-    description.setCustomValidity(hasDetails ? '' : 'Приложите файл или кратко опишите задачу.');
+    const scenario = state.mode === 'brief' && briefScenario(form);
+    const hasScenarioDetails = scenario && scenario.fields.some(([name]) => form.elements[name].value.trim());
+    const hasDetails = description.value.trim() || form.elements.attachment.files.length || hasScenarioDetails;
+    const missingDetails = scenario
+      ? 'Ответьте хотя бы на один вопрос, опишите задачу или приложите файл.'
+      : 'Приложите файл или кратко опишите задачу.';
+    description.setCustomValidity(hasDetails ? '' : missingDetails);
   }
   const contactField = form.elements.contact;
   const contactValue = contactField.value.trim();
