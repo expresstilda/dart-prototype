@@ -147,6 +147,7 @@ const menuToggle = document.querySelector('.menu-toggle');
 const submenu = document.querySelector('.services-menu');
 const dialog = document.getElementById('request-dialog');
 const demoNote = `<p class="dialog-note">Это демоформа. Для заявки <a href="tel:${dialog.dataset.tel}">позвоните</a> или <a href="mailto:${dialog.dataset.email}">напишите на почту</a>.</p>`;
+const maxContactLink = `<a href="${dialog.dataset.max}" target="_blank" rel="noopener noreferrer">напишите в MAX</a>`;
 const serviceChoices = [
   ['repair', 'remont-kvartir', 'Ремонт квартиры', 'living-room-768'],
   ['house', 'chastnye-doma', 'Частный дом', 'cottage'],
@@ -154,10 +155,7 @@ const serviceChoices = [
   ['brief', 'krupnoe-stroitelstvo', 'Крупный объект', 'large-residential-768'],
   ['brief', 'inzhenernye-seti', 'Инженерные сети', 'floor-heating-768']
 ];
-const attachmentTypes = {
-  photo: ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif'],
-  project: ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'dwg', 'jpg', 'jpeg', 'png', 'webp', 'heic', 'heif']
-};
+const attachmentExtensions = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'dwg', 'jpg', 'jpeg', 'png', 'webp', 'heic', 'heif'];
 const attachmentLimitMiB = 10;
 
 function setMenu(open) {
@@ -261,43 +259,48 @@ function createRequestFlow(content, inlineRoute = null) {
 
   function advanceQuiz() {
     state.step++;
-    if (state.step === questionsForQuiz().length) renderForm();
+    if (state.step === questionsForQuiz().length) renderQuizContact();
     else renderQuestion();
   }
 
-  function attachmentField(label, type = 'project') {
-    const extensions = attachmentTypes[type];
-    const formats = type === 'photo' ? 'JPG, PNG, WebP или HEIC' : 'PDF, Word, Excel, DWG или фото';
-    return `<label>${label}<input type="file" name="attachment" data-type="${type}" aria-describedby="${prefix}-attachment-hint" accept="${extensions.map(extension => '.' + extension).join(',')}">
-      <small id="${prefix}-attachment-hint">${formats}. Один файл до ${attachmentLimitMiB} МБ.</small></label>`;
+  function attachmentField(label) {
+    return `<label>${label}<input type="file" name="attachment" aria-describedby="${prefix}-attachment-hint" accept="${attachmentExtensions.map(extension => '.' + extension).join(',')}">
+      <small id="${prefix}-attachment-hint">PDF, Word, Excel, DWG или фото. Один файл до ${attachmentLimitMiB} МБ.</small></label>`;
   }
 
-  function contactFields() {
-    return `<label>Телефон или электронная почта<input name="contact" maxlength="140" required></label>
-      <label>Имя (необязательно)<input name="name" autocomplete="given-name" maxlength="100"></label>`;
+  function contactFields(includeName = true) {
+    return `<label>Телефон или электронная почта<input name="contact" maxlength="140" required></label>${includeName
+      ? '<label>Имя (необязательно)<input name="name" autocomplete="given-name" maxlength="100"></label>' : ''}`;
   }
 
-  function renderForm() {
-    const isQuiz = Boolean(quiz[state.mode]);
-    const projectRequest = state.mode === 'project';
-    const cityOptional = state.mode === 'house' && state.scenario === 'looking';
-    const project = `<label>Вид работ<select name="service" required><option value="">Выберите направление</option>
+  function renderQuizContact() {
+    const quizProgress = inlineRoute ? progress(quiz[state.mode].name, state.step + 1, state.step + 1) : '';
+    setScreen(`${quizProgress}${heading('Как с вами связаться?')}
+      <p class="dialog-note">Это демо. Для заявки ${maxContactLink}.</p>
+      <form data-flow-form="request"><div class="dialog-fields">${contactFields(false)}</div>
+      <div class="dialog-actions">
+        ${backButton()}
+        <button class="button button-primary" type="submit">Посмотреть ответы</button>
+      </div></form>`);
+    restoreFields(content.querySelector('[data-flow-form=request]'));
+  }
+
+  function renderProjectForm() {
+    const serviceField = `<label>Вид работ<select name="service" required><option value="">Выберите направление</option>
           ${Object.values(serviceNames).map(name => `<option>${name}</option>`).join('')}
           <option>Другое</option></select></label>`;
-    const quizProgress = inlineRoute && isQuiz ? progress(quiz[state.mode].name, state.step + 1, state.step + 1) : '';
-    setScreen(`${quizProgress}${heading(isQuiz ? 'Контакты для обсуждения сметы' : 'Передать проект или ТЗ')}
-      ${projectRequest && state.service ? `<p>${serviceNames[state.service]}</p>` : ''}
+    setScreen(`${heading('Передать проект или ТЗ')}
+      ${state.service ? `<p>${serviceNames[state.service]}</p>` : ''}
       ${demoNote}
-      ${projectRequest ? '<p>Приложите файл или кратко опишите, какие работы нужны.</p>' : ''}
+      <p>Приложите файл или кратко опишите, какие работы нужны.</p>
       <form data-flow-form="request"><div class="dialog-fields">
-        ${!isQuiz && !state.service ? project : ''}
-        <label>${cityOptional ? 'Город или район поиска участка (необязательно)' : 'Город или населённый пункт'}<input name="city" maxlength="120"${cityOptional ? '' : ' required'}></label>
-        ${projectRequest ? attachmentField('Проект, ТЗ или ведомость (если есть)') : ''}
-        <label>${isQuiz ? 'Что ещё учесть в смете? (необязательно)' : 'Какой объём работ нужно оценить?'}<textarea name="description" rows="3" maxlength="1600"></textarea></label>
-        ${state.mode === 'repair' ? attachmentField('Фото квартиры (необязательно)', 'photo') : ''}
+        ${state.service ? '' : serviceField}
+        <label>Город или населённый пункт<input name="city" maxlength="120" required></label>
+        ${attachmentField('Проект, ТЗ или ведомость (если есть)')}
+        <label>Какой объём работ нужно оценить?<textarea name="description" rows="3" maxlength="1600"></textarea></label>
         ${contactFields()}
       </div><div class="dialog-actions">
-        ${isQuiz || state.fromChoice ? backButton() : ''}
+        ${state.fromChoice ? backButton() : ''}
         <button class="button button-primary" type="submit">Проверить заявку</button>
       </div></form>`);
     restoreFields(content.querySelector('[data-flow-form=request]'));
@@ -372,6 +375,7 @@ function createRequestFlow(content, inlineRoute = null) {
   }
 
   function renderDone(form) {
+    const isQuiz = Boolean(quiz[state.mode]);
     const answers = [...state.answers];
     const city = form.elements.city?.value.trim();
     if (state.mode === 'brief') {
@@ -387,10 +391,10 @@ function createRequestFlow(content, inlineRoute = null) {
     }
     const attachment = form.elements.attachment?.files[0];
     if (attachment) answers.push(`Файл — ${attachment.name}`);
-    setScreen(`${heading('Форма заполнена')}
-      <p>Это прототип. Данные не отправлены. Для заявки свяжитесь с DART напрямую.</p>
+    setScreen(`${heading(isQuiz ? 'Ваши ответы' : 'Форма заполнена')}
+      <p>Это прототип. Данные не отправлены. Для заявки ${isQuiz ? maxContactLink : 'свяжитесь с DART напрямую'}.</p>
       ${answers.length ? '<ul class="request-summary"></ul>' : ''}
-      <p class="dialog-contacts"><a href="tel:${dialog.dataset.tel}">${dialog.dataset.phone}</a><a href="mailto:${dialog.dataset.email}">${dialog.dataset.email}</a></p>
+      ${isQuiz ? '' : `<p class="dialog-contacts"><a href="tel:${dialog.dataset.tel}">${dialog.dataset.phone}</a><a href="mailto:${dialog.dataset.email}">${dialog.dataset.email}</a></p>`}
       <div class="dialog-actions"><button class="button button-primary" type="button" data-done>${inlineRoute ? 'Начать заново' : 'Готово'}</button></div>`);
     const summary = content.querySelector('.request-summary');
     for (const answer of answers) {
@@ -407,7 +411,7 @@ function createRequestFlow(content, inlineRoute = null) {
     else if (quiz[mode]) renderQuestion();
     else if (mode === 'brief' && inlineRoute) renderBriefQuestion();
     else if (mode === 'brief') renderBriefForm(scenario);
-    else renderForm();
+    else renderProjectForm();
   }
 
   content.addEventListener('click', event => {
@@ -471,7 +475,7 @@ function createRequestFlow(content, inlineRoute = null) {
     const file = input.files[0];
     const extension = file?.name.split('.').pop().toLowerCase();
     let message = '';
-    if (file && !attachmentTypes[input.dataset.type].includes(extension)) {
+    if (file && !attachmentExtensions.includes(extension)) {
       message = 'Выберите файл одного из форматов, указанных под полем.';
     } else if (file && file.size > attachmentLimitMiB * 1024 * 1024) {
       message = `Выберите файл размером до ${attachmentLimitMiB} МБ.`;

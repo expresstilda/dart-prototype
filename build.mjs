@@ -512,13 +512,13 @@ function page(service, { preview = false } = {}) {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="${service?.intro || 'DART. Ремонт квартир, строительство домов и коммерческих объектов, инженерные коммуникации на Кавказских Минеральных Водах.'}">
-<title>${title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=review-authors"><script defer src="./interactive.js?v=open-quiz-photos"></script>
+<title>${title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=review-authors"><script defer src="./interactive.js?v=quiz-contact"></script>
 </head><body>
 ${header(service, preview)}
 <main id="content">${mainContent}</main>
 ${maxLink('floating')}
 <footer class="site-footer"><div class="shell footer-layout"><a class="wordmark" href="${home}" aria-label="DART — главная"><span class="brand-mark" aria-hidden="true"></span>DART</a><span>Ремонт и строительство на Кавминводах</span><a href="${home}#services">Услуги</a><a href="mailto:${contacts.email}">${contacts.email}</a></div></footer>
-<dialog id="request-dialog" aria-labelledby="request-heading" data-tel="${contacts.tel}" data-phone="${contacts.phone}" data-email="${contacts.email}"><div class="dialog-layout"><div class="dialog-toolbar"><button type="button" class="dialog-close" aria-label="Закрыть">×</button></div><div id="request-content"></div></div></dialog>
+<dialog id="request-dialog" aria-labelledby="request-heading" data-tel="${contacts.tel}" data-phone="${contacts.phone}" data-email="${contacts.email}" data-max="${contacts.max}"><div class="dialog-layout"><div class="dialog-toolbar"><button type="button" class="dialog-close" aria-label="Закрыть">×</button></div><div id="request-content"></div></div></dialog>
 </body></html>\n`;
 }
 
