@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { legalDocuments, legalVersion, operator, siteUrl } from './legal.mjs';
+import { legalDate, legalDocuments, legalVersion, operator, siteUrl } from './legal.mjs';
 
 const root = new URL('./docs/', import.meta.url);
 const contacts = {
@@ -46,7 +46,7 @@ const services = [
         ['Показываем результат этапами', 'Согласуем порядок приёмки. В конце сверим выполненное со сметой и зафиксируем замечания, если они есть.']
       ],
       estimateTitle: 'Начните с площади и состояния квартиры',
-      estimateCopy: 'Ответьте на вопросы о ремонте, площади и сроках. В конце достаточно телефона или почты.',
+      estimateCopy: 'Ответьте на вопросы о ремонте, площади и сроках. В конце укажите номер телефона.',
       contactCopy: 'Скажите, что нужно отремонтировать. Для первого разговора достаточно города, площади и состояния квартиры.'
     },
     images: [['living-room', 'Интерьер гостиной'], ['bathroom', 'Санузел с отдельно стоящей ванной'], ['tile-finish', 'Санузел с плиткой под дерево'], ['marble-finish', 'Отделка стен и пола плиткой']],
@@ -96,7 +96,7 @@ const services = [
         ['Сдаём согласованный объём', 'Принимаем работы вместе с вами по этапам. При сдаче сверим комплектацию и отдельно пройдём по системам, если они входят в договор.']
       ],
       estimateTitle: 'Получите расчёт под ваш участок',
-      estimateCopy: 'Ответьте на вопросы об участке, площади дома и сроках. В конце достаточно телефона или почты.',
+      estimateCopy: 'Ответьте на вопросы об участке, площади дома и сроках. В конце укажите номер телефона.',
       projectAction: 'Передать проект или ТЗ'
     },
     images: [['cottage', 'Фасад частного дома'], ['walls-roof', 'Возведение стен и кровли'], ['foundation', 'Подготовка фундамента']],
@@ -135,7 +135,7 @@ const services = [
         ['Согласуем объём и сдачу по очередям', 'Зафиксируем состав работ, порядок платежей и что должно быть готово к приёмке каждого этапа.']
       ],
       estimateTitle: 'Расскажите, что должно быть готово к открытию',
-      estimateCopy: 'Укажите населённый пункт, тип объекта, стадию и нужную дату. Если есть проект, эскиз или ТЗ, добавьте его к заявке.',
+      estimateCopy: 'Выберите тип объекта и оставьте номер телефона. Объём работ и сроки открытия обсудим при звонке.',
       contactCopy: 'Начнём с объекта, объёма первой очереди и даты, к которой нужны работы.'
     },
     images: [['modular-cabins', 'Модульные дома с террасой'], ['domes', 'Купольные сооружения'], ['event-hall', 'Зал с деревянными фермами']],
@@ -178,9 +178,9 @@ const services = [
         ['Сверяем объёмы и условия', 'Соберём технические вопросы, уточним границы работ и покажем, какие позиции войдут в предложение.'],
         ['Согласуем выход и порядок сдачи', 'Перед началом подтвердим готовность площадки, график, зоны ответственности и требования к приёмке.']
       ],
-      estimateTitle: 'Передайте документы по нужному этапу',
-      estimateCopy: 'Приложите ТЗ, рабочие чертежи или ведомость объёмов. Укажите окно выхода и специфические требования к подрядчику, если они есть.',
-      contactCopy: 'Укажите объект, нужный этап и дату выхода. Если документация уже готова, приложите её к заявке.'
+      estimateTitle: 'Обсудите нужный этап строительства',
+      estimateCopy: 'Выберите вид работ и оставьте номер телефона. ТЗ или ведомость можно прислать в MAX.',
+      contactCopy: 'Расскажите об объекте, нужном этапе и дате выхода. Готовую документацию можно прислать в MAX.'
     },
     images: [['large-residential', 'Многоэтажный жилой объект'], ['facade-installation', 'Фасад в процессе работ'], ['facade-glazing', 'Остекление фасада']],
     example: ['facade-installation', 'Фасадные работы на многоэтажном объекте', 'Фасад в процессе работ. Часть проёмов остеклена, вдоль здания установлены леса. Для похожего этапа можно прислать ведомость по нужному корпусу или секции.', 'В процессе · часть проёмов остеклена'],
@@ -222,8 +222,8 @@ const services = [
         ['Уточняем объём и порядок работ', 'Сверим границы монтажа, точки подключения и условия доступа. Скажем, что потребуется проверить на месте для сметы.'],
         ['Проверяем до закрытия работ', 'Проведём согласованные проверки до засыпки или отделки. Перед сдачей сверим результат и включённые в смету работы по запуску.']
       ],
-      estimateTitle: 'Пришлите схему или опишите, что нужно смонтировать',
-      estimateCopy: 'Укажите населённый пункт, нужную систему и состояние объекта. Для первого разговора можно приложить фото или схему от руки.',
+      estimateTitle: 'Обсудите, что нужно смонтировать',
+      estimateCopy: 'Выберите вид работ и оставьте номер телефона. Схему или фото можно прислать в MAX.',
       contactCopy: 'Опишите нужную систему, участок монтажа и что уже есть на объекте.'
     },
     images: [['floor-heating', 'Укладка тёплого пола'], ['pipes-trench', 'Прокладка труб в траншее'], ['utility-line', 'Коммуникации на участке']],
@@ -344,7 +344,7 @@ function faq(items) {
 function contact(service) {
   return `<section class="section contact-section" id="contacts"><div class="shell contact-layout">
     <div><h2>Позвоните или напишите о проекте</h2>
-    <p>${service?.detail.contactCopy || (service?.quiz ? 'Ответьте на несколько вопросов, чтобы обсудить детали.' : 'Укажите тип объекта, город и какие работы нужны. Если есть проект или техническое задание, приложите файл.')}</p>
+    <p>${service?.detail.contactCopy || (service?.quiz ? 'Ответьте на несколько вопросов, чтобы обсудить детали.' : 'Расскажите, где находится объект и какие работы нужны. Проект или ТЗ можно прислать в MAX.')}</p>
     <div class="actions"><a class="button button-primary" href="mailto:${contacts.email}">Написать на почту</a>
       ${service ? button(service.action, service.quiz || 'brief', service.slug, 'outline') : button('Открыть форму заявки', 'choose', '', 'outline')}</div></div>
     <address>
@@ -375,7 +375,7 @@ function inlineQuiz(service) {
 }
 
 const projectEmailLink = `<a class="project-email" href="mailto:${contacts.email}">Прислать на почту</a>`;
-const projectEmailHint = '<p class="project-email-hint">Укажите город и какой этап нужно оценить.</p>';
+const projectEmailHint = '<p class="project-email-hint">В сообщении укажите город и какой этап нужно оценить.</p>';
 
 function homeHeroLayout(media, { heading = 'h1', worksHref = '#works', preview = false } = {}) {
   return `<div class="hero-layout">
@@ -459,7 +459,7 @@ function homePage() {
   ${reviews()}
   ${faq([
     ['Какие данные нужны для расчёта?', 'Укажите город, тип объекта, площадь и нужные работы. Для строительства и инженерных сетей пригодятся проект, схема или техническое задание.'],
-    ['Можно ли обратиться с готовым проектом?', 'Да. Нажмите «Передать проект или ТЗ» и приложите файл. Укажите, какой объём работ нужно оценить.'],
+    ['Можно ли обратиться с готовым проектом?', 'Да. Отправьте проект в MAX и укажите, какой объём работ нужно оценить. Ссылка на переписку есть в разделе «Передать проект или ТЗ».'],
     ['Поможете с закупкой материалов?', 'Да. Обсудим, какие материалы нужны и какую часть закупки Вы хотите нам поручить.'],
     ['Какие условия оплаты и гарантии?', 'Работаем по договору с поэтапной оплатой. Принимаем наличную и безналичную оплату. Условия гарантии согласуем по Вашему объёму работ.']
   ])}`;
@@ -512,10 +512,10 @@ function servicePage(item) {
 }
 
 function legalPage(document) {
-  const date = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(legalVersion));
+  const date = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(legalDate));
   return `<article class="section shell legal-page">
     <h1>${document.title}</h1>
-    <p class="legal-date">Редакция от <time datetime="${legalVersion}">${date}</time></p>
+    <p class="legal-date">Редакция от <time datetime="${legalDate}">${date}</time></p>
     ${document.body}
   </article>`;
 }
@@ -540,13 +540,13 @@ function page(service, { preview = false, legal = null } = {}) {
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="${legal ? `${legal.title} сайта dart26.ru` : service?.intro || 'DART. Ремонт квартир, строительство домов и коммерческих объектов, инженерные коммуникации на Кавказских Минеральных Водах.'}">
 ${legal ? `<link rel="canonical" href="${siteUrl}/${legal.file}">` : ''}
-<title>${title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=personal-data"><script defer src="./interactive.js?v=personal-data"></script>
+<title>${title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=short-forms"><script defer src="./interactive.js?v=short-forms"></script>
 </head><body>
 ${header(service, preview || Boolean(legal))}
 <main id="content">${mainContent}</main>
 ${maxLink('floating')}
 ${footer()}
-<dialog id="request-dialog" aria-labelledby="request-heading" data-tel="${contacts.tel}" data-phone="${contacts.phone}" data-email="${contacts.email}" data-max="${contacts.max}" data-consent-version="${legalVersion}"><div class="dialog-layout"><div class="dialog-toolbar"><button type="button" class="dialog-close" aria-label="Закрыть">×</button></div><div id="request-content"></div></div></dialog>
+<dialog id="request-dialog" aria-labelledby="request-heading" data-max="${contacts.max}" data-consent-version="${legalVersion}"><div class="dialog-layout"><div class="dialog-toolbar"><button type="button" class="dialog-close" aria-label="Закрыть">×</button></div><div id="request-content"></div></div></dialog>
 </body></html>\n`;
 }
 

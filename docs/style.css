@@ -182,11 +182,11 @@ summary::-webkit-details-marker { display: none; }
 .comparison tbody th { width: 26%; }
 .table-hint { display: none; }
 .scope-note { margin-top: 12px; color: var(--muted); max-width: 50rem; }
-.scope-checklist, .brief-options { border: 1px solid var(--line); border-radius: 10px; padding: 0 14px; }
+.scope-checklist { border: 1px solid var(--line); border-radius: 10px; padding: 0 14px; }
 .scope-checklist { margin-top: 18px; }
-.scope-checklist summary, .brief-options summary { padding-block: 11px; font-weight: 720; color: var(--green); }
-.scope-checklist summary::after, .brief-options summary::after { content: '+'; margin-left: auto; }
-.scope-checklist[open] summary::after, .brief-options[open] summary::after { content: '−'; }
+.scope-checklist summary { padding-block: 11px; font-weight: 720; color: var(--green); }
+.scope-checklist summary::after { content: '+'; margin-left: auto; }
+.scope-checklist[open] summary::after { content: '−'; }
 .scope-checklist ul { margin: 0 0 14px; padding-left: 21px; }
 .scope-checklist li + li { margin-top: 6px; }
 .process-grid { padding: 0; margin: 0; list-style: none; }
@@ -266,9 +266,8 @@ summary::-webkit-details-marker { display: none; }
 :is(.quiz-service-choices, .quiz-photo-choices) span { padding: 9px; font-size: .9rem; font-weight: 700; }
 .quiz-service-choices [data-choose=project] { grid-column: 1 / -1; width: fit-content; padding: 8px 0; border: 0; background: transparent; color: var(--green); text-decoration: underline; text-underline-offset: .22em; }
 .quiz-service-choices [data-choose=project]:hover { background: transparent; }
-.quiz-panel .quiz-selected { color: var(--green); font-weight: 720; }
+.quiz-selected { color: var(--green); font-weight: 720; }
 .quiz-panel .dialog-status:empty { display: none; }
-.quiz-panel .brief-options { background: var(--paper); }
 
 dialog { padding: 0; width: min(calc(100% - 28px), 580px); max-height: calc(100% - 30px); border: 1px solid var(--line); border-radius: 17px; background: var(--paper); color: var(--ink); overscroll-behavior: contain; scroll-padding-block: 54px 16px; }
 dialog::backdrop { background: #13261dc7; }
@@ -283,13 +282,8 @@ dialog::backdrop { background: #13261dc7; }
 .dialog-choices button:hover, .dialog-choices button[aria-pressed="true"] { border-color: var(--green); background: var(--mist); }
 .dialog-choices button[aria-pressed="true"] { box-shadow: inset 3px 0 var(--green); }
 .dialog-fields { display: grid; gap: 13px; margin-top: 17px; }
-.brief-fields { display: grid; gap: 13px; padding-bottom: 14px; }
 .dialog-fields label { display: grid; gap: 5px; font-weight: 660; }
-.dialog-fields input, .dialog-fields textarea, .dialog-fields select { padding: 9px 11px; background: var(--paper); color: var(--ink); border: 1px solid #99ae9f; border-radius: 7px; width: 100%; }
-.dialog-fields textarea { min-height: 86px; resize: vertical; }
-.dialog-fields input[type=file] { font-size: .9rem; }
-.dialog-fields small { color: var(--muted); font-size: .83rem; font-weight: 470; }
-.dialog-contacts { display: flex; flex-wrap: wrap; gap: 5px 16px; color: var(--green); }
+.dialog-fields input { padding: 9px 11px; background: var(--paper); color: var(--ink); border: 1px solid #99ae9f; border-radius: 7px; width: 100%; }
 .dialog-actions { margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap; }
 .button-back { border-color: #9fb6a7; background: transparent; color: var(--green); }
 .button-back:hover { background: var(--mist); }
