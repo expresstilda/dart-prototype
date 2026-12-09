@@ -348,8 +348,8 @@ function contact(service) {
     <div class="actions"><a class="button button-primary" href="mailto:${contacts.email}">Написать на почту</a>
       ${service ? button(service.action, service.quiz || 'brief', service.slug, 'outline') : button('Открыть форму заявки', 'choose', '', 'outline')}</div></div>
     <address>
-      <a class="contact-phone" href="tel:${contacts.tel}">${contacts.phone}</a>
-      <a href="tel:${contacts.arthur.tel}">${contacts.arthur.name} · ${contacts.arthur.phone}</a>
+      <a class="contact-phone" href="tel:${contacts.tel}">Давид · ${contacts.phone.replace(/ (\d{3}) /, ' ($1) ')}</a>
+      <a class="contact-phone" href="tel:${contacts.arthur.tel}">${contacts.arthur.name} · ${contacts.arthur.phone}</a>
       <a href="mailto:${contacts.email}">${contacts.email}</a>
       <span class="contact-region">${contacts.address}</span>
     </address>
