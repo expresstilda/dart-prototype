@@ -1,5 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { legalDocuments, legalVersion, operator, siteUrl } from './legal.mjs';
 
 const root = new URL('./docs/', import.meta.url);
 const contacts = {
@@ -510,28 +511,51 @@ function servicePage(item) {
     ${detailedServiceSections(item)}`;
 }
 
-function page(service, { preview = false } = {}) {
-  const title = preview ? 'Варианты первого экрана | DART' : service ? `${service.title} на Кавминводах | DART` : 'DART — ремонт и строительство на Кавминводах';
-  const mainContent = preview ? heroPreview() : `${service ? servicePage(service) : homePage()}${contact(service)}`;
+function legalPage(document) {
+  const date = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(legalVersion));
+  return `<article class="section shell legal-page">
+    <h1>${document.title}</h1>
+    <p class="legal-date">Редакция от <time datetime="${legalVersion}">${date}</time></p>
+    ${document.body}
+  </article>`;
+}
+
+function footer() {
+  return `<footer class="site-footer"><div class="shell footer-layout">
+    <a class="wordmark" href="${home}" aria-label="DART — главная"><span class="brand-mark" aria-hidden="true"></span>DART</a>
+    <span>Ремонт и строительство на Кавминводах</span><a href="${home}#services">Услуги</a><a href="mailto:${contacts.email}">${contacts.email}</a>
+    <div class="footer-legal">
+      <span>${operator.shortName}, ИНН ${operator.inn}</span>
+      <nav aria-label="Документы"><a href="./privacy.html">Политика обработки персональных данных</a><a href="./consent.html">Согласие на обработку персональных данных</a></nav>
+    </div>
+  </div></footer>`;
+}
+
+function page(service, { preview = false, legal = null } = {}) {
+  const title = legal ? `${legal.title} | DART` : preview ? 'Варианты первого экрана | DART' : service ? `${service.title} на Кавминводах | DART` : 'DART — ремонт и строительство на Кавминводах';
+  const mainContent = legal ? legalPage(legal) : preview ? heroPreview() : `${service ? servicePage(service) : homePage()}${contact(service)}`;
   return `<!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="${service?.intro || 'DART. Ремонт квартир, строительство домов и коммерческих объектов, инженерные коммуникации на Кавказских Минеральных Водах.'}">
-<title>${title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=review-authors"><script defer src="./interactive.js?v=quiz-contact"></script>
+<meta name="description" content="${legal ? `${legal.title} сайта dart26.ru` : service?.intro || 'DART. Ремонт квартир, строительство домов и коммерческих объектов, инженерные коммуникации на Кавказских Минеральных Водах.'}">
+${legal ? `<link rel="canonical" href="${siteUrl}/${legal.file}">` : ''}
+<title>${title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=personal-data"><script defer src="./interactive.js?v=personal-data"></script>
 </head><body>
-${header(service, preview)}
+${header(service, preview || Boolean(legal))}
 <main id="content">${mainContent}</main>
 ${maxLink('floating')}
-<footer class="site-footer"><div class="shell footer-layout"><a class="wordmark" href="${home}" aria-label="DART — главная"><span class="brand-mark" aria-hidden="true"></span>DART</a><span>Ремонт и строительство на Кавминводах</span><a href="${home}#services">Услуги</a><a href="mailto:${contacts.email}">${contacts.email}</a></div></footer>
-<dialog id="request-dialog" aria-labelledby="request-heading" data-tel="${contacts.tel}" data-phone="${contacts.phone}" data-email="${contacts.email}" data-max="${contacts.max}"><div class="dialog-layout"><div class="dialog-toolbar"><button type="button" class="dialog-close" aria-label="Закрыть">×</button></div><div id="request-content"></div></div></dialog>
+${footer()}
+<dialog id="request-dialog" aria-labelledby="request-heading" data-tel="${contacts.tel}" data-phone="${contacts.phone}" data-email="${contacts.email}" data-max="${contacts.max}" data-consent-version="${legalVersion}"><div class="dialog-layout"><div class="dialog-toolbar"><button type="button" class="dialog-close" aria-label="Закрыть">×</button></div><div id="request-content"></div></div></dialog>
 </body></html>\n`;
 }
 
+const documents = legalDocuments(contacts);
 await mkdir(root, { recursive: true });
 await Promise.all([
   writeFile(new URL('index.html', root), page()),
   writeFile(new URL('hero-variants.html', root), page(undefined, { preview: true })),
-  ...services.map(item => writeFile(new URL(item.slug + '.html', root), page(item)))
+  ...services.map(item => writeFile(new URL(item.slug + '.html', root), page(item))),
+  ...documents.map(legal => writeFile(new URL(legal.file, root), page(undefined, { legal })))
 ]);
-console.log(`Generated ${services.length + 2} pages in ${fileURLToPath(root)}`);
+console.log(`Generated ${services.length + documents.length + 2} pages in ${fileURLToPath(root)}`);

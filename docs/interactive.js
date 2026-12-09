@@ -265,7 +265,7 @@ function createRequestFlow(content, inlineRoute = null) {
 
   function attachmentField(label) {
     return `<label>${label}<input type="file" name="attachment" aria-describedby="${prefix}-attachment-hint" accept="${attachmentExtensions.map(extension => '.' + extension).join(',')}">
-      <small id="${prefix}-attachment-hint">PDF, Word, Excel, DWG или фото. Один файл до ${attachmentLimitMiB} МБ.</small></label>`;
+      <small id="${prefix}-attachment-hint">PDF, Word, Excel, DWG или фото. Один файл до ${attachmentLimitMiB} МБ. Уберите из файла паспортные и платёжные данные и лишние сведения о других людях.</small></label>`;
   }
 
   function contactFields(includeName = true) {
@@ -273,11 +273,22 @@ function createRequestFlow(content, inlineRoute = null) {
       ? '<label>Имя (необязательно)<input name="name" autocomplete="given-name" maxlength="100"></label>' : ''}`;
   }
 
+  function consentField() {
+    return `<div class="form-consent">
+      <input type="checkbox" id="${prefix}-consent" name="personalDataConsent" value="${dialog.dataset.consentVersion}" aria-describedby="${prefix}-privacy-links" required>
+      <div>
+        <label for="${prefix}-consent">Даю согласие на обработку персональных данных</label>
+        <p id="${prefix}-privacy-links"><a href="./consent.html" target="_blank" rel="noopener noreferrer">Текст согласия</a> <a href="./privacy.html" target="_blank" rel="noopener noreferrer">Политика обработки персональных данных</a></p>
+      </div>
+    </div>`;
+  }
+
   function renderQuizContact() {
     const quizProgress = inlineRoute ? progress(quiz[state.mode].name, state.step + 1, state.step + 1) : '';
     setScreen(`${quizProgress}${heading('Как с вами связаться?')}
       <p class="dialog-note">Это демо. Для заявки ${maxContactLink}.</p>
-      <form data-flow-form="request"><div class="dialog-fields">${contactFields(false)}</div>
+      <form data-flow-form="request" method="dialog"><div class="dialog-fields">${contactFields(false)}</div>
+      ${consentField()}
       <div class="dialog-actions">
         ${backButton()}
         <button class="button button-primary" type="submit">Посмотреть ответы</button>
@@ -293,13 +304,13 @@ function createRequestFlow(content, inlineRoute = null) {
       ${state.service ? `<p>${serviceNames[state.service]}</p>` : ''}
       ${demoNote}
       <p>Приложите файл или кратко опишите, какие работы нужны.</p>
-      <form data-flow-form="request"><div class="dialog-fields">
+      <form data-flow-form="request" method="dialog"><div class="dialog-fields">
         ${state.service ? '' : serviceField}
         <label>Город или населённый пункт<input name="city" maxlength="120" required></label>
         ${attachmentField('Проект, ТЗ или ведомость (если есть)')}
         <label>Какой объём работ нужно оценить?<textarea name="description" rows="3" maxlength="1600"></textarea></label>
         ${contactFields()}
-      </div><div class="dialog-actions">
+      </div>${consentField()}<div class="dialog-actions">
         ${state.fromChoice ? backButton() : ''}
         <button class="button button-primary" type="submit">Проверить заявку</button>
       </div></form>`);
@@ -309,7 +320,7 @@ function createRequestFlow(content, inlineRoute = null) {
   function restoreFields(form) {
     for (const [field, value] of Object.entries(state.fields)) {
       const input = form.elements.namedItem(field);
-      if (!input || input.type === 'hidden') continue;
+      if (!input || input.type === 'hidden' || input.type === 'checkbox') continue;
       if (value instanceof File) {
         if (!value.name) continue;
         const transfer = new DataTransfer();
@@ -358,14 +369,14 @@ function createRequestFlow(content, inlineRoute = null) {
       ${inlineRoute ? `<p class="quiz-selected">${brief.scenarios[scenario].label}</p>` : ''}
       <p>${brief.intro}</p>
       ${demoNote}
-      <form data-flow-form="request"><div class="dialog-fields">
+      <form data-flow-form="request" method="dialog"><div class="dialog-fields">
         ${scenarioField}
         <label>Город или населённый пункт<input name="city" maxlength="120" required></label>
         ${attachmentField(brief.attachment)}
         <label>${brief.description}<textarea name="description" rows="3" maxlength="1600"></textarea></label>
         ${contactFields()}
         <details class="brief-options"><summary>Уточнить детали объекта (необязательно)</summary><div class="brief-fields"></div></details>
-      </div><div class="dialog-actions">
+      </div>${consentField()}<div class="dialog-actions">
         ${state.fromChoice || inlineRoute ? backButton() : ''}
         <button class="button button-primary" type="submit">Проверить заявку</button>
       </div></form>`);
