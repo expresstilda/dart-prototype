@@ -39,6 +39,7 @@ def build(destination):
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(REPO / file, target)
     shutil.copyfile(REPO / 'deploy' / 'lead.php', destination / 'lead.php')
+    shutil.copyfile(REPO / 'deploy' / 'dart26.htaccess', destination / '.htaccess')
     return re.search(r'data-consent-version="([\w.-]+)"', (destination / 'index.html').read_text(encoding='utf-8')).group(1)
 
 
@@ -116,7 +117,7 @@ def publish(args, ssh, home):
 /usr/bin/php -l {stage_q}/lead.php
 /usr/bin/php -l {private_q}/config.php
 backup=$(mktemp -d {private_q}/backup.XXXXXXXX)
-for file in {root_q}/*.html {root_q}/*.js {root_q}/*.css {root_q}/*.php; do
+for file in {root_q}/*.html {root_q}/*.js {root_q}/*.css {root_q}/*.php {root_q}/robots.txt {root_q}/sitemap.xml; do
     if [ -f "$file" ]; then cp -p -- "$file" "$backup/"; fi
 done
 cp -a -- {stage_q}/assets {root_q}/
@@ -126,6 +127,7 @@ done
 /usr/bin/php {root_q}/lead.php --install
 cp -p -- {stage_q}/index.html {root_q}/index.html.new
 mv -f -- {root_q}/index.html.new {root_q}/index.html
+if [ ! -e {root_q}/.htaccess ]; then cp -p -- {stage_q}/.htaccess {root_q}/.htaccess; fi
 task='*/5 * * * * /usr/bin/php {remote_root}/lead.php --retry'
 existing=$(crontab -l 2>/dev/null || true)
 if ! printf '%s\\n' "$existing" | grep -Fxq "$task"; then

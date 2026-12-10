@@ -1,0 +1,14 @@
+# Canonical redirects for dart26.ru
+RewriteEngine On
+RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$ [NC]
+RewriteCond %{THE_REQUEST} "\s/+index\.html(?:[?\s])" [NC]
+RewriteRule ^index\.html$ https://dart26.ru/ [R=301,L]
+RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$ [NC]
+RewriteCond %{HTTP_HOST} ^www\.dart26\.ru(?::[0-9]+)?$ [NC]
+RewriteRule ^ https://dart26.ru%{REQUEST_URI} [R=301,L,NE]
+
+<IfModule mod_headers.c>
+    <FilesMatch "\.(?:html|xml|txt)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+</IfModule>

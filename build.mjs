@@ -15,11 +15,31 @@ const contacts = {
   max: 'https://max.ru/u/f9LHodD0cOI39npzyurxfhB8XVFWDQWZEupzYIAIkrh-e-enUx-j462cRxY',
   address: 'Кисловодск, ул. Чапаева, 67'
 };
-const compactPhotos = { 'modular-cabins': 1440, 'large-residential': 1440, 'floor-heating': 1440, 'living-room': 1304 };
+const photoSizes = {
+  bathroom: [1440, 1080],
+  cottage: [1440, 1076],
+  domes: [1440, 1080],
+  'event-hall': [1440, 1080],
+  'facade-glazing': [1080, 1440],
+  'facade-installation': [1080, 1440],
+  'floor-heating': [1440, 1080],
+  foundation: [1204, 903],
+  'large-residential': [1440, 1080],
+  'living-room': [1304, 986],
+  'marble-finish': [1080, 1440],
+  'modular-cabins': [1440, 1080],
+  'pipes-trench': [1080, 1440],
+  'tile-finish': [1080, 1440],
+  'utility-line': [1080, 1440],
+  'walls-roof': [850, 630]
+};
+const compactPhotos = new Set(['modular-cabins', 'large-residential', 'floor-heating', 'living-room']);
 
 const services = [
   {
     slug: 'remont-kvartir', nav: 'Ремонт квартир', title: 'Ремонт квартир под ключ',
+    searchTitle: 'Ремонт квартир под ключ в Кисловодске и на КМВ',
+    searchDescription: 'Ремонтируем квартиры в новостройках и вторичном жилье в Кисловодске и на КМВ. Можно заказать отделку всей квартиры или ремонт отдельной комнаты. Оплата по этапам.',
     intro: 'Ремонтируем новостройки, вторичное жильё и отдельные комнаты на Кавминводах.',
     homeCopy: 'Ремонтируем новостройки, вторичное жильё и отдельные комнаты. В смете отдельно показываем работы и материалы, допработы согласуем заранее.',
     action: 'Запросить смету ремонта', quiz: 'repair',
@@ -64,6 +84,8 @@ const services = [
   },
   {
     slug: 'chastnye-doma', nav: 'Частные дома', title: 'Строительство частных домов',
+    searchTitle: 'Строительство частных домов в Кисловодске и на КМВ',
+    searchDescription: 'Строим частные дома, коттеджи и таунхаусы на КМВ. Рассчитаем коробку, тёплый контур или дом с отделкой по готовому проекту либо по вводным об участке.',
     intro: 'Строим дома, коттеджи и таунхаусы на Кавминводах. Можно начать с проекта или обсудить дом на вашем участке.',
     homeCopy: 'Строим дома, коттеджи и таунхаусы. Оценим готовый проект или обсудим, с чего начать на вашем участке. Состав работ и платежи согласуем по этапам.',
     action: 'Запросить расчёт дома', quiz: 'house',
@@ -113,7 +135,9 @@ const services = [
     ]
   },
   {
-    slug: 'turizm-i-biznes', nav: 'Туризм и бизнес', title: 'Строительство для туризма и бизнеса',
+    slug: 'turizm-i-biznes', nav: 'Туризм и бизнес', title: 'Строительство баз отдыха, гостиниц и ресторанов',
+    searchTitle: 'Строительство баз отдыха, гостиниц и ресторанов на КМВ',
+    searchDescription: 'Строим базы отдыха, гостевые дома, гостиницы и рестораны на Кавказских Минеральных Водах. Оценим проект, состав первой очереди и работы по сетям к открытию.',
     intro: 'Строим базы отдыха, гостевые дома, гостиницы и рестораны на Кавминводах.',
     homeCopy: 'Строим базы отдыха, дома A-frame, гостиницы и рестораны. Для расчёта обсудим тип объекта, его размер и то, какие работы нужны на площадке.',
     action: 'Обсудить проект',
@@ -152,7 +176,9 @@ const services = [
     ]
   },
   {
-    slug: 'krupnoe-stroitelstvo', nav: 'Крупные объекты', title: 'Подряд на крупных объектах',
+    slug: 'krupnoe-stroitelstvo', nav: 'Крупные объекты', title: 'Строительный подряд на крупных объектах',
+    searchTitle: 'Строительный подряд на крупных объектах КМВ',
+    searchDescription: 'Выполняем строительные и фасадные работы на многоквартирных домах, в апарт-комплексах, гостиницах и санаториях КМВ. Оценим отдельный этап по проекту или ведомости.',
     intro: 'Работаем на жилых комплексах, в гостиницах и санаториях. Можно передать на оценку фасадные работы или другой отдельный этап.',
     homeCopy: 'Работаем на многоквартирных домах, в апартаментных комплексах, гостиницах и санаториях. Пришлите проект или перечень работ, чтобы обсудить нужный этап.',
     action: 'Передать проект или ТЗ',
@@ -197,6 +223,8 @@ const services = [
   },
   {
     slug: 'inzhenernye-seti', nav: 'Инженерные сети', title: 'Прокладка труб, отопление и тёплый пол',
+    searchTitle: 'Монтаж инженерных сетей и отопления на КМВ',
+    searchDescription: 'Прокладываем трубы, монтируем отопление и тёплый пол на КМВ. Оценим объём по схеме, фото или проекту, согласуем точки подключения и порядок проверки.',
     intro: 'Монтируем инженерные сети на Кавминводах. Начнём с фото, схемы или нужного раздела проекта.',
     homeCopy: 'Прокладываем трубы на участках, выполняем работы по отоплению и устройству тёплого пола. Для расчёта пришлите схему или опишите участок и нужные работы.',
     action: 'Обсудить инженерные работы',
@@ -241,16 +269,17 @@ const services = [
   }
 ];
 
-const home = './index.html';
+const home = production ? './' : './index.html';
 const button = (label, mode, service = '', variant = 'primary', scenario = '') =>
   `<button class="button button-${variant}" type="button" data-open="${mode}" data-service="${service}"${scenario ? ` data-scenario="${scenario}"` : ''}>${label}</button>`;
 
 function photo([file, label], { alt = label, priority = false } = {}) {
   const load = priority ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"';
-  const responsive = compactPhotos[file]
-    ? ` srcset="./assets/projects/${file}-768.webp 768w, ./assets/projects/${file}.webp ${compactPhotos[file]}w" sizes="${priority ? '(max-width: 820px) calc(100vw - 28px), 55vw' : '(max-width: 530px) calc(100vw - 28px), (max-width: 820px) 46vw, 35vw'}"`
+  const [width, height] = photoSizes[file];
+  const responsive = compactPhotos.has(file)
+    ? ` srcset="./assets/projects/${file}-768.webp 768w, ./assets/projects/${file}.webp ${width}w" sizes="${priority ? '(max-width: 820px) calc(100vw - 28px), 55vw' : '(max-width: 530px) calc(100vw - 28px), (max-width: 820px) 46vw, 35vw'}"`
     : '';
-  return `<img src="./assets/projects/${file}.webp"${responsive} alt="${alt}" ${load}>`;
+  return `<img src="./assets/projects/${file}.webp"${responsive} alt="${alt}" width="${width}" height="${height}" ${load}>`;
 }
 
 function maxLink(placement) {
@@ -271,7 +300,7 @@ function header(service, preview) {
       <a href="${home}#works">Работы</a><a href="${home}#reviews">Отзывы</a><a href="${home}#contacts">Контакты</a>
     </nav>
     <div class="header-actions">
-      <a class="header-contact" href="tel:${contacts.tel}" aria-label="Позвонить ${contacts.phone}"><span class="header-phone">${contacts.phone}</span><span class="header-call">Позвонить</span></a>
+      <a class="header-contact" href="tel:${contacts.tel}"><span class="header-phone">${contacts.phone}</span><span class="header-call">Позвонить</span></a>
       ${maxLink('header')}
     </div>
   </div></header>`;
@@ -356,6 +385,7 @@ function contact(service) {
       <a class="contact-phone" href="tel:${contacts.arthur.tel}">${contacts.arthur.name} · ${contacts.arthur.phone}</a>
       <a href="mailto:${contacts.email}">${contacts.email}</a>
       <span class="contact-region">${contacts.address}</span>
+      <span class="contact-region">Кавказские Минеральные Воды</span>
     </address>
   </div></section>`;
 }
@@ -535,22 +565,104 @@ function footer() {
   </div></footer>`;
 }
 
+const business = {
+  '@type': 'GeneralContractor',
+  '@id': `${siteUrl}/#dart`,
+  name: 'DART',
+  legalName: operator.name,
+  url: `${siteUrl}/`,
+  telephone: contacts.tel,
+  email: contacts.email,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'ул. Чапаева, 67',
+    addressLocality: 'Кисловодск',
+    addressRegion: 'Ставропольский край',
+    postalCode: '357700',
+    addressCountry: 'RU'
+  },
+  areaServed: { '@type': 'Place', name: 'Кавказские Минеральные Воды' }
+};
+
+function searchMetadata(service, { preview, legal }) {
+  const heading = legal?.title ?? (preview ? 'Варианты первого экрана' : service?.searchTitle ?? 'Ремонт квартир и строительство в Кисловодске и на КМВ');
+  const title = `${heading} | DART`;
+  const description = legal ? `${legal.title} сайта dart26.ru`
+    : preview ? 'Варианты фотографии для первого экрана сайта DART.'
+      : service?.searchDescription ?? 'DART ремонтирует квартиры, строит частные дома и объекты для бизнеса на Кавказских Минеральных Водах. Монтаж инженерных сетей. Смета и оплата по этапам.';
+  if (!production) return `<meta name="robots" content="noindex, nofollow">
+<title>${title}</title><meta name="description" content="${description}">`;
+
+  const canonical = `${siteUrl}/${legal?.file ?? (service ? service.slug + '.html' : '')}`;
+  const base = `<title>${title}</title><meta name="description" content="${description}">
+<link rel="canonical" href="${canonical}">`;
+  if (legal) return `${base}
+<meta name="robots" content="noindex, follow">`;
+
+  const [file, alt] = service ? service.images[0] : [tileHero.file, 'Иллюстрация укладки плитки в квартире'];
+  const image = service ? `projects/${file}.webp` : `hero/${file}.webp`;
+  const [width, height] = service ? photoSizes[file] : [2060, 763];
+  const entities = service ? [
+    business,
+    {
+      '@type': 'Service',
+      '@id': `${canonical}#service`,
+      name: service.title,
+      provider: { '@id': business['@id'] },
+      areaServed: business.areaServed,
+      url: canonical,
+      description,
+      image: `${siteUrl}/assets/${image}`
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${canonical}#breadcrumbs`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Главная', item: `${siteUrl}/` },
+        { '@type': 'ListItem', position: 2, name: service.nav, item: canonical }
+      ]
+    }
+  ] : [
+    business,
+    { '@type': 'WebSite', '@id': `${siteUrl}/#website`, url: canonical, name: 'DART', inLanguage: 'ru', publisher: { '@id': business['@id'] } }
+  ];
+  const schema = JSON.stringify({ '@context': 'https://schema.org', '@graph': entities }).replaceAll('<', '\\u003c');
+  return `${base}
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="DART">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${description}">
+<meta property="og:url" content="${canonical}">
+<meta property="og:image" content="${siteUrl}/assets/${image}">
+<meta property="og:image:width" content="${width}">
+<meta property="og:image:height" content="${height}">
+<meta property="og:image:alt" content="${alt}">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">${schema}</script>`;
+}
+
+function sitemap() {
+  const addresses = ['', ...services.map(item => item.slug + '.html')];
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${addresses.map(path => `  <url><loc>${siteUrl}/${path}</loc></url>`).join('\n')}
+</urlset>\n`;
+}
+
 function page(service, { preview = false, legal = null } = {}) {
-  const title = legal ? `${legal.title} | DART` : preview ? 'Варианты первого экрана | DART' : service ? `${service.title} на Кавминводах | DART` : 'DART — ремонт и строительство на Кавминводах';
   const mainContent = legal ? legalPage(legal) : preview ? heroPreview() : `${service ? servicePage(service) : homePage()}${contact(service)}`;
   return `<!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-${production ? '' : '<meta name="robots" content="noindex, nofollow">'}
-<meta name="description" content="${legal ? `${legal.title} сайта dart26.ru` : service?.intro || 'DART. Ремонт квартир, строительство домов и коммерческих объектов, инженерные коммуникации на Кавказских Минеральных Водах.'}">
-${legal ? `<link rel="canonical" href="${siteUrl}/${legal.file}">` : ''}
-<title>${title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=short-forms"><script defer src="./interactive.js?v=requests"></script>
+${searchMetadata(service, { preview, legal })}
+<link rel="icon" href="./assets/favicon.png" type="image/png" sizes="48x48"><link rel="stylesheet" href="./style.css?v=short-forms"><script defer src="./interactive.js?v=requests"></script>
 </head><body>
 ${header(service, preview || Boolean(legal))}
 <main id="content">${mainContent}</main>
 ${maxLink('floating')}
 ${footer()}
-<dialog id="request-dialog" aria-labelledby="request-heading" data-max="${contacts.max}" data-consent-version="${legalVersion}"${production ? ' data-lead-endpoint="./lead.php"' : ''}><div class="dialog-layout"><div class="dialog-toolbar"><button type="button" class="dialog-close" aria-label="Закрыть">×</button></div><div id="request-content"></div></div></dialog>
+<dialog id="request-dialog" aria-label="Заявка в DART" data-max="${contacts.max}" data-consent-version="${legalVersion}"${production ? ' data-lead-endpoint="./lead.php"' : ''}><div class="dialog-layout"><div class="dialog-toolbar"><button type="button" class="dialog-close" aria-label="Закрыть"><span aria-hidden="true">×</span></button></div><div id="request-content"></div></div></dialog>
 </body></html>\n`;
 }
 
@@ -558,7 +670,10 @@ const documents = legalDocuments(contacts, production);
 await mkdir(root, { recursive: true });
 await Promise.all([
   writeFile(new URL('index.html', root), page()),
-  ...(production ? [] : [writeFile(new URL('hero-variants.html', root), page(undefined, { preview: true }))]),
+  ...(production ? [
+    writeFile(new URL('robots.txt', root), `User-agent: *\nDisallow: /lead.php\nSitemap: ${siteUrl}/sitemap.xml\n`),
+    writeFile(new URL('sitemap.xml', root), sitemap())
+  ] : [writeFile(new URL('hero-variants.html', root), page(undefined, { preview: true }))]),
   ...services.map(item => writeFile(new URL(item.slug + '.html', root), page(item))),
   ...documents.map(legal => writeFile(new URL(legal.file, root), page(undefined, { legal })))
 ]);
