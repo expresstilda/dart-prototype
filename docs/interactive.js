@@ -74,6 +74,7 @@ const nav = document.getElementById('site-nav');
 const menuToggle = document.querySelector('.menu-toggle');
 const submenu = document.querySelector('.services-menu');
 const dialog = document.getElementById('request-dialog');
+const leadEndpoint = location.protocol === 'https:' ? dialog.dataset.leadEndpoint : '';
 const maxContactLink = `<a href="${dialog.dataset.max}" target="_blank" rel="noopener noreferrer">напишите в MAX</a>`;
 const serviceChoices = [
   ['repair', 'remont-kvartir', 'Ремонт квартиры', 'living-room-768'],
@@ -208,13 +209,11 @@ function createRequestFlow(content, inlineRoute = null) {
     const progressBar = inlineRoute && label ? progress(label, step, step) : '';
     const back = quizName || state.fromChoice || (inlineRoute && brief);
     const canShareFile = state.mode === 'project' || state.service === 'krupnoe-stroitelstvo' || state.scenario === 'system-project';
-    const note = canShareFile
-      ? `Форма работает в деморежиме. Чтобы прислать файл, ${maxContactLink}.`
-      : `Это демо. Для заявки ${maxContactLink}.`;
+    const note = canShareFile ? `Чтобы прислать файл, ${maxContactLink}.` : `Можно также ${maxContactLink}.`;
 
     setScreen(`${progressBar}${heading(title)}
       ${selection ? `<p class="quiz-selected">${selection}</p>` : ''}
-      <p class="dialog-note">${note}</p>
+      <p class="dialog-note">${leadEndpoint ? note : `Это демо. ${note}`}</p>
       <form data-flow-form="request" method="dialog">
         <div class="dialog-fields">
           <label>Имя (необязательно)<input name="name" autocomplete="given-name" maxlength="100"></label>
@@ -223,8 +222,9 @@ function createRequestFlow(content, inlineRoute = null) {
         ${consentField()}
         <div class="dialog-actions">
           ${back ? backButton() : ''}
-          <button class="button button-primary" type="submit">${quizName ? 'Посмотреть ответы' : 'Проверить заявку'}</button>
+          <button class="button button-primary" type="submit">${leadEndpoint ? 'Отправить заявку' : quizName ? 'Посмотреть ответы' : 'Проверить заявку'}</button>
         </div>
+        <p class="dialog-status" role="status"></p>
       </form>`);
     const fields = content.querySelector('[data-flow-form=request]').elements;
     fields.name.value = state.name;
@@ -248,8 +248,10 @@ function createRequestFlow(content, inlineRoute = null) {
     const scenario = serviceBriefs[state.service]?.scenarios[state.scenario];
     if (state.mode === 'brief' && scenario) answers.push(scenario);
 
-    setScreen(`${heading(isQuiz ? 'Ваши ответы' : 'Форма заполнена')}
-      <p>Это прототип. Данные не отправлены. Для заявки ${maxContactLink}.</p>
+    const title = leadEndpoint ? 'Заявка принята' : isQuiz ? 'Ваши ответы' : 'Форма заполнена';
+    const result = leadEndpoint ? 'Свяжемся с вами по указанному номеру.' : `Это прототип. Данные не отправлены. Для заявки ${maxContactLink}.`;
+    setScreen(`${heading(title)}
+      <p>${result}</p>
       ${answers.length ? '<ul class="request-summary"></ul>' : ''}
       <div class="dialog-actions"><button class="button button-primary" type="button" data-done>${inlineRoute ? 'Начать заново' : 'Готово'}</button></div>`);
     const summary = content.querySelector('.request-summary');
@@ -324,6 +326,51 @@ function createRequestFlow(content, inlineRoute = null) {
     if (event.target.name === 'phone') event.target.setCustomValidity('');
   });
 
+  async function sendLead(form) {
+    const current = state;
+    if (current.sending) return;
+    const payload = JSON.stringify({
+      name: form.elements.name.value.trim(),
+      phone: form.elements.phone.value.trim(),
+      consent: form.elements.personalDataConsent.value,
+      service: current.service,
+      scenario: current.scenario,
+      mode: current.mode,
+      answers: [...current.answers, serviceBriefs[current.service]?.scenarios[current.scenario]].filter(Boolean),
+      page: location.pathname,
+      source: inlineRoute ? 'inline' : 'dialog'
+    });
+    if (payload !== current.request?.payload) {
+      current.request = { id: crypto.randomUUID().replaceAll('-', ''), payload };
+    }
+    const status = form.querySelector('.dialog-status');
+    const button = form.querySelector('button[type="submit"]');
+    current.sending = true;
+    button.disabled = true;
+    status.textContent = 'Отправляем заявку…';
+    try {
+      const response = await fetch(leadEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: current.request.id, ...JSON.parse(payload) }),
+        signal: AbortSignal.timeout(15000)
+      });
+      const result = await response.json();
+      if (!response.ok || result.ok !== true) {
+        status.textContent = response.status === 429
+          ? 'Слишком много попыток. Попробуйте позже или напишите в MAX.'
+          : 'Заявку пока не удалось отправить. Попробуйте ещё раз или напишите в MAX.';
+        return;
+      }
+      if (state === current && form.isConnected) renderDone();
+    } catch {
+      status.textContent = 'Не удалось получить подтверждение. Попробуйте ещё раз или напишите в MAX.';
+    } finally {
+      current.sending = false;
+      button.disabled = false;
+    }
+  }
+
   content.addEventListener('submit', event => {
     event.preventDefault();
     const form = event.target;
@@ -340,7 +387,9 @@ function createRequestFlow(content, inlineRoute = null) {
     const number = phone.value.trim();
     const validPhone = /^\+?[\d\s()-]+$/.test(number) && /^\d{10,15}$/.test(number.replace(/\D/g, ''));
     phone.setCustomValidity(validPhone ? '' : 'Введите номер телефона, например +7 900 000-00-00.');
-    if (form.reportValidity()) renderDone();
+    if (!form.reportValidity()) return;
+    if (leadEndpoint) void sendLead(form);
+    else renderDone();
   });
 
   return {

@@ -1,8 +1,12 @@
 import { mkdir, writeFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
+import { resolve, sep } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { legalDate, legalDocuments, legalVersion, operator, siteUrl } from './legal.mjs';
 
-const root = new URL('./docs/', import.meta.url);
+const production = process.argv.includes('--production');
+const outputDirectory = process.env.DART_BUILD_DIR;
+if (production && !outputDirectory) throw new Error('Set DART_BUILD_DIR to a separate production output directory.');
+const root = outputDirectory ? pathToFileURL(resolve(outputDirectory) + sep) : new URL('./docs/', import.meta.url);
 const contacts = {
   phone: '+7 928 308-88-55',
   tel: '+79283088855',
@@ -537,25 +541,25 @@ function page(service, { preview = false, legal = null } = {}) {
   return `<!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
+${production ? '' : '<meta name="robots" content="noindex, nofollow">'}
 <meta name="description" content="${legal ? `${legal.title} сайта dart26.ru` : service?.intro || 'DART. Ремонт квартир, строительство домов и коммерческих объектов, инженерные коммуникации на Кавказских Минеральных Водах.'}">
 ${legal ? `<link rel="canonical" href="${siteUrl}/${legal.file}">` : ''}
-<title>${title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=short-forms"><script defer src="./interactive.js?v=short-forms"></script>
+<title>${title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=short-forms"><script defer src="./interactive.js?v=requests"></script>
 </head><body>
 ${header(service, preview || Boolean(legal))}
 <main id="content">${mainContent}</main>
 ${maxLink('floating')}
 ${footer()}
-<dialog id="request-dialog" aria-labelledby="request-heading" data-max="${contacts.max}" data-consent-version="${legalVersion}"><div class="dialog-layout"><div class="dialog-toolbar"><button type="button" class="dialog-close" aria-label="Закрыть">×</button></div><div id="request-content"></div></div></dialog>
+<dialog id="request-dialog" aria-labelledby="request-heading" data-max="${contacts.max}" data-consent-version="${legalVersion}"${production ? ' data-lead-endpoint="./lead.php"' : ''}><div class="dialog-layout"><div class="dialog-toolbar"><button type="button" class="dialog-close" aria-label="Закрыть">×</button></div><div id="request-content"></div></div></dialog>
 </body></html>\n`;
 }
 
-const documents = legalDocuments(contacts);
+const documents = legalDocuments(contacts, production);
 await mkdir(root, { recursive: true });
 await Promise.all([
   writeFile(new URL('index.html', root), page()),
-  writeFile(new URL('hero-variants.html', root), page(undefined, { preview: true })),
+  ...(production ? [] : [writeFile(new URL('hero-variants.html', root), page(undefined, { preview: true }))]),
   ...services.map(item => writeFile(new URL(item.slug + '.html', root), page(item))),
   ...documents.map(legal => writeFile(new URL(legal.file, root), page(undefined, { legal })))
 ]);
-console.log(`Generated ${services.length + documents.length + 2} pages in ${fileURLToPath(root)}`);
+console.log(`Generated ${services.length + documents.length + (production ? 1 : 2)} pages in ${fileURLToPath(root)}`);
